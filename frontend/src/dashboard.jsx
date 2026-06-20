@@ -8,12 +8,18 @@ function App() {
   // BLOCK: state management for supply events
   const [events, setEvents] = useState([]);
 
-  // BLOCK: connection with the backend on load
+  // BLOCK: automatically fetching events from backend
   useEffect(() => {
-    fetch('http://localhost:5000/api/events')
-      .then(response => response.json())
-      .then(data => setEvents(data))
-      .catch(error => console.error("Error fetching events:", error));
+    const fetchEvents = () => {
+      fetch('http://localhost:5000/api/events')
+        .then(response => response.json())
+        .then(data => setEvents(data))
+        .catch(error => console.error("Error fetching events:", error));
+    };
+    fetchEvents();
+    // TODO: consider migrating from short-polling to websockets to reduce wasted backend network requests in future
+    const intervalId = setInterval(fetchEvents, 3000);
+    return () => clearInterval(intervalId);
   }, []);
 
   // BLOCK: main ui layout
