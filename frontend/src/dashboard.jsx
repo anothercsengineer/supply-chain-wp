@@ -7,7 +7,8 @@ import './dashboard.css'
 function App() {
   // BLOCK: state management for supply events
   const [events, setEvents] = useState([]);
-  const [isError, ssetIsError] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   // BLOCK: dynamic timestamp formatter
   const formatTimestamp = (rawDate) => {
@@ -37,11 +38,13 @@ function App() {
         })
         .then(data => {
           setEvents(data);
-          ssetIsError(false);
+          setIsError(false);
+          setIsLoading(false);
         })
         .catch(error => {
           console.error("Error fetching events:", error);
-          ssetIsError(true);
+          setIsError(true);
+          setIsLoading(false);
         });
     };
     fetchEvents();
@@ -63,10 +66,13 @@ function App() {
         {/* BLOCK: error banner */}
         {isError && (
           <div style={{ backgroundColor: '#f02929', color: 'white', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center' }}>
-            <strong>Connection Lost:</strong> Cannot reach DaakChain backend. Retrying...
+            <strong>Connection Lost:</strong> Unable to access DaakChain servers for the moment. Please try again later.
           </div>
         )}
-        {events.length == 0 && !isError ? (
+        {/* BLOCK: loading text */}
+        {isLoading ? (
+          <p style={{color: '#94a3b8' }}>Loading recent supply updates...</p>
+        ) : events.length == 0 && !isError ? (
           <p style={{color: '#94a3b8' }}>Waiting for incoming WhatsApp events...</p>
         ) : (
           events.map((event, index) => (
