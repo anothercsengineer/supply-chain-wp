@@ -9,6 +9,24 @@ function App() {
   const [events, setEvents] = useState([]);
   const [isError, ssetIsError] = useState(false);
 
+  // BLOCK: dynamic timestamp formatter
+  const formatTimestamp = (rawDate) => {
+    const eventDate = new Date(rawDate);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    
+    const time = eventDate.toLocaleTimeString('en-US',{ hour: 'numeric', minute: '2-digit' });
+
+    if (eventDate.toDateString() === today.toDateString()) {
+      return `Today at ${time}`;
+    } else if (eventDate.toDateString() === yesterday.toDateString()) {
+      return `Yesterday at ${time}`;
+    } else {
+      return eventDate.toLocaleTimeString('en-US',{ month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+  };
+
   // BLOCK: automatically fetching events from backend
   useEffect(() => {
     const fetchEvents = () => {
@@ -57,7 +75,7 @@ function App() {
               <div className="event-header">
                 <span className="event-type">{event.event_type}</span>
                 <span className="event-time">
-                  {new Date(event.created_at).toLocaleTimeString()}
+                  {formatTimestamp(event.created_at)}
                 </span>
               </div>
               <div className="event-body">
