@@ -75,8 +75,8 @@ function App() {
         ) : events.length == 0 && !isError ? (
           <p style={{color: '#94a3b8' }}>Waiting for incoming WhatsApp events...</p>
         ) : (
-          events.map((event, index) => (
-            <div className="event-card" key={index}>
+          events.map((event) => (
+            <div className="event-card" key={event.id}>
               {/* BLOCK: individual event card */}
               <div className="event-header">
                 <span className="event-type">{event.event_type}</span>
