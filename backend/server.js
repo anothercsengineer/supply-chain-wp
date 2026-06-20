@@ -46,11 +46,16 @@ app.post('/api/parse-message', async (req, res) => {
 
         console.log("GEMINI RAW OUTPUT:", response.text);
         const eventData = JSON.parse(response.text);
-        if (!eventData.event_type || eventData.event_type.toLowerCase() === "null") {
-            console.log("LLM failed to parse event type. Rejecting database entry.");
+
+        // BLOCK: strict database safety firewall
+        const isMissing = (val) => !val || String(val).toLowerCase() === "null";
+
+        if (isMissing(eventData.event_type) || isMissing(eventData.product) || isMissing(eventData.quantity) || isMissing(eventData.location)) {
+            console.log("LLM failed to extract all required fields. Rejecting database entry.");
+
             const errorTwiml = `
                 <Response>
-                    <Message>Sorry, I didn't understand. Could you clarify what happened?</Message>
+                    <Message>Sorry, I couldn't catch all the details. Please make sure to include what you did, the quantity, the product, and the location.</Message>
                 </Response>
             `;
             return res.type('text/xml').send(errorTwiml);
