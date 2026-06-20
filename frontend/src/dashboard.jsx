@@ -31,7 +31,7 @@ function App() {
   // BLOCK: automatically fetching events from backend
   useEffect(() => {
     const fetchEvents = () => {
-      fetch('http://localhost:5000/api/events')
+      fetch(`${import.meta.env.VITE_API_URL}/api/events`)
         .then(response => {
           if (!response.ok) throw new Error("Server offline!");
           return response.json();
