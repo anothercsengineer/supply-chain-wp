@@ -45,7 +45,10 @@ app.post('/api/parse-message', async (req, res) => {
         });
 
         console.log("GEMINI RAW OUTPUT:", response.text);
-        const eventData = JSON.parse(response.text);
+        
+        // BLOCK: sanitizing LLM output to remove any accidental Markdown formatting
+        const cleanJsonString = response.text.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const eventData = JSON.parse(cleanJsonString);
 
         // BLOCK: strict database safety firewall
         const isMissing = (val) => !val || String(val).toLowerCase() === "null";
