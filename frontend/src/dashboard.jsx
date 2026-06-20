@@ -7,14 +7,24 @@ import './dashboard.css'
 function App() {
   // BLOCK: state management for supply events
   const [events, setEvents] = useState([]);
+  const [isError, ssetIsError] = useState(false);
 
   // BLOCK: automatically fetching events from backend
   useEffect(() => {
     const fetchEvents = () => {
       fetch('http://localhost:5000/api/events')
-        .then(response => response.json())
-        .then(data => setEvents(data))
-        .catch(error => console.error("Error fetching events:", error));
+        .then(response => {
+          if (!response.ok) throw new Error("Server offline!");
+          return response.json();
+        })
+        .then(data => {
+          setEvents(data);
+          ssetIsError(false);
+        })
+        .catch(error => {
+          console.error("Error fetching events:", error);
+          ssetIsError(true);
+        });
     };
     fetchEvents();
     // TODO: consider migrating from short-polling to websockets to reduce wasted backend network requests in future
@@ -32,7 +42,13 @@ function App() {
 
       {/* BLOCK: live event feed */}
       <main className="dashboard-content">
-        {events.length == 0 ? (
+        {/* BLOCK: error banner */}
+        {isError && (
+          <div style={{ backgroundColor: '#f02929', color: 'white', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center' }}>
+            <strong>Connection Lost:</strong> Cannot reach DaakChain backend. Retrying...
+          </div>
+        )}
+        {events.length == 0 && !isError ? (
           <p style={{color: '#94a3b8' }}>Waiting for incoming WhatsApp events...</p>
         ) : (
           events.map((event, index) => (
