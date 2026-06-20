@@ -68,7 +68,7 @@ app.post('/api/parse-message', async (req, res) => {
 // BLOCK: fetching events route
 app.get('/api/events', async (req, res) => {
     try {
-        const [rows] = await pool.query('SELECT * FROM supply_events ORDER BY created_at DESC');
+        const [rows] = await pool.query('SELECT * FROM supply_events ORDER BY created_at DESC LIMIT 100');
         res.json(rows);
     } catch (error) {
         console.error(error)
