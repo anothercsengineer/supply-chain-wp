@@ -1,0 +1,57 @@
+/* BLOCK: global app structure */
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* BLOCK: static header styling */
+.top-navbar {
+  background-color: #081a08;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #1a4d1a;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.top-navbar h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #4ade80;
+}
+
+/* BLOCK: dashboard content staging area */
+.dashboard-content {
+  padding: 2rem;
+  flex: 1;
+}
+
+/* BLOCK: dynamic event card styling */
+.event-card {
+  background-color: #0b1e0b;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid #4ade80;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #1a4d1a;
+  padding-bottom: 0.5rem;
+}
+
+.event-type {
+  font-weight: bold;
+  color: #4ade80;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.event-time {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}

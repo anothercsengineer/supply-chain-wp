@@ -1,0 +1,73 @@
+// CARDINAL BACKEND SOURCE CODE FOR DAAKCHAIN
+
+// BLOCK: importing essential packages
+import mysql from 'mysql2/promise';
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import { GoogleGenAI } from '@google/genai';
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// BLOCK: gemini AI initialisation
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+// BLOCK: database connection pool
+const pool = mysql.createPool({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+});
+
+// BLOCK: middleware functions
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// BLOCK: basic route
+app.get('/', (req, res) => {
+    res.send('✅ dc-backend is live!');
+});
+
+// BLOCK: gemini route testing
+app.post('/api/parse-message', async (req, res) => {
+    try {
+        const rawMessage = req.body.Body || req.body.message;
+
+        const response = await ai.models.generateContent({
+            model: 'gemini-3.5-flash',
+            contents: `Extract supply chain event details from this message : "${rawMessage}". 
+            Respond ONLY with a valid JSON object containing these exact keys: event_type, product, quantity, unit, location, status.` // NOTE: prompt has to be restructured in future to map Store IDs
+        });
+
+        console.log("GEMINI RAW OUTPUT:", response.text);
+        const eventData = JSON.parse(response.text);
+        const sqlQuery = `INSERT INTO supply_events (event_type, product, quantity, unit, location, status) VALUES (?, ?, ?, ?, ?, ?)`;
+        await pool.execute(sqlQuery, [eventData.event_type, eventData.product, eventData.quantity, eventData.unit, eventData.location, eventData.status]);
+        const replyText = `✅ Logged: ${eventData.quantity} ${eventData.unit} of ${eventData.product} to ${eventData.location}`;
+        res.type('text/xml').send(`<Response><Message>${replyText}</Message></Response>`);
+    }   catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Failed to process provided message!'})
+    }
+});
+
+// BLOCK: fetching events route
+app.get('/api/events', async (req, res) => {
+    try {
+        const [rows] = await pool.query('SELECT * FROM supply_events ORDER BY created_at DESC');
+        res.json(rows);
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: 'Failed to fetch events' });
+    }
+});
+
+// BLOCK: server initialisation
+app.listen(PORT, () => {
+    console.log(`The server is running on port ${PORT}`)
+});

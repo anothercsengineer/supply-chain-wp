@@ -1,0 +1,13 @@
+/* BLOCK: global CSS reset to strip browser */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* BLOCK: global theme and typography */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #0f2a10;
+  color: #f8fafc
+}
