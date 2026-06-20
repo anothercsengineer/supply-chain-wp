@@ -46,6 +46,15 @@ app.post('/api/parse-message', async (req, res) => {
 
         console.log("GEMINI RAW OUTPUT:", response.text);
         const eventData = JSON.parse(response.text);
+        if (!eventData.event_type || eventData.event_type.toLowerCase() === "null") {
+            console.log("LLM failed to parse event type. Rejecting database entry.");
+            const errorTwiml = `
+                <Response>
+                    <Message>Sorry, I didn't understand. Could you clarify what happened?</Message>
+                </Response>
+            `;
+            return res.type('text/xml').send(errorTwiml);
+        }
         const sqlQuery = `INSERT INTO supply_events (event_type, product, quantity, unit, location, status) VALUES (?, ?, ?, ?, ?, ?)`;
         await pool.execute(sqlQuery, [eventData.event_type, eventData.product, eventData.quantity, eventData.unit, eventData.location, eventData.status]);
         const replyText = `✅ Logged: ${eventData.quantity} ${eventData.unit} of ${eventData.product} to ${eventData.location}`;
