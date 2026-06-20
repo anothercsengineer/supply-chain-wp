@@ -60,8 +60,13 @@ app.post('/api/parse-message', async (req, res) => {
         const replyText = `✅ Logged: ${eventData.quantity} ${eventData.unit} of ${eventData.product} to ${eventData.location}`;
         res.type('text/xml').send(`<Response><Message>${replyText}</Message></Response>`);
     }   catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Failed to process provided message!'})
+        console.error("CRITICAL SERVER ERROR", error);
+        const systemErrorTwiml = `
+        <Response>
+            <Message>❌ System Error: We couldn't log your event. Our servers might be down. Please try again in 5 minutes.</Message>
+        </Response>
+        `;
+        res.type('text/xml').status(500).send(systemErrorTwiml);
     }
 });
 
