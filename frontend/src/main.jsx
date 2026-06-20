@@ -5,7 +5,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 // BLOCK: importing global styles and main dashboard component
-import './index.css'
+import './global.css'
 import App from './dashboard.jsx'
 
 // BLOCK: rendering the app to the browser screen
