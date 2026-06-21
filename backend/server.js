@@ -65,8 +65,34 @@ app.post('/api/parse-message', async (req, res) => {
             `;
             return res.type('text/xml').send(errorTwiml);
         }
-        const sqlQuery = `INSERT INTO supply_events (event_type, product, quantity, unit, location, status) VALUES (?, ?, ?, ?, ?, ?)`;
-        await pool.execute(sqlQuery, [eventData.event_type, eventData.product, eventData.quantity, eventData.unit, eventData.location, eventData.status]);
+        
+        const incomingNumber = req.body.From;
+        
+        // BLOCK: identifying the worker on whatsapp via caller ID
+        if (!incomingNumber) {
+            return res.status(400).json({ error: "Missing sender phone number" });
+        }
+        const [workers] = await pool.query('SELECT * FROM workers WHERE phone_number = ?', [incomingNumber]);
+        
+        if (workers.length === 0) {
+            console.log("Rejected unregistered phone number:", incomingNumber);
+            return res.type('text/xml').send(`
+                <Response>
+                    <Message>❌ Unauthorised: This phone number is not registered to any distributor registered on DaakChain. Kindly contact your manager.</Message>
+                </Response>
+                `);
+        }
+
+        const workerId = workers[0].id;
+        const companyId = workers[0].company_id;
+        
+        // BLOCK: saving events to the database with the company and workers IDs attached
+        const sqlQuery = `INSERT INTO supply_events (company_id, worker_id, event_type, product, quantity, unit, location, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+        await pool.execute(sqlQuery, [
+            companyId, workerId, 
+            eventData.event_type, eventData.product, 
+            eventData.quantity, eventData.unit, 
+            eventData.location, eventData.status]);
         const replyText = `✅ Logged: ${eventData.quantity} ${eventData.unit} of ${eventData.product} to ${eventData.location}`;
         res.type('text/xml').send(`<Response><Message>${replyText}</Message></Response>`);
     }   catch (error) {
