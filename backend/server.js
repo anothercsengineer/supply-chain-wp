@@ -147,11 +147,21 @@ app.post('/api/auth/login', async (req, res) => {
 // BLOCK: fetching events route
 app.get('/api/events', async (req, res) => {
     try {
-        const [rows] = await pool.query('SELECT * FROM supply_events ORDER BY created_at DESC LIMIT 100');
+        const authHeader = req.headers.authorization;
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Missing digital passport' });
+        }
+        const token = authHeader.split(' ')[1];
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'discrete_key');
+        const managerCompanyId = decoded.companyId;
+        const [rows] = await pool.query(
+            'SELECT * FROM supply_events WHERE company_id = ? ORDER BY created_at DESC LIMIT 100',
+            [managerCompanyId]
+        );
         res.json(rows);
     } catch (error) {
-        console.error(error)
-        res.status(500).json({ error: 'Failed to fetch events' });
+        console.error("Auth/Fetch Error:", error);
+        res.status(401).json({ error: 'Invalid token or failed to fetch events' });
     }
 });
 

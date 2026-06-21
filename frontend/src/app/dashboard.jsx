@@ -1,10 +1,13 @@
-// HOME PAGE FRONTEND SOURCE CODE FOR DAAKCHAIN
+// DASHBOARD PAGE FRONTEND SOURCE CODE FOR DAAKCHAIN
 
 // BLOCK: importing react hooks and styles
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './dashboard.css'
 
-function App() {
+function Dashboard() {
+  const navigate = useNavigate();
+
   // BLOCK: state management for supply events
   const [events, setEvents] = useState([]);
   const [isError, setIsError] = useState(false);
@@ -31,8 +34,23 @@ function App() {
   // BLOCK: automatically fetching events from backend
   useEffect(() => {
     const fetchEvents = () => {
-      fetch(`${import.meta.env.VITE_API_URL}/api/events`)
+      const token = localStorage.getItem('daakchain_token');
+      if (!token) {
+        navigate('/'); // kick user back to login mechanism
+        return;
+      }
+
+      fetch(`${import.meta.env.VITE_API_URL}/api/events`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      }) 
         .then(response => {
+          if (response.status === 401 || response.status == 403) {
+            localStorage.removeItem('daakchain_token');
+            navigate('/');
+            throw new Error('Unauthorised');
+          }
           if (!response.ok) throw new Error("Server offline!");
           return response.json();
         })
@@ -96,4 +114,4 @@ function App() {
   )
 }
 
-export default App
+export default Dashboard

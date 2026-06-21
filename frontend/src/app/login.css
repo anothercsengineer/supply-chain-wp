@@ -1,0 +1,89 @@
+/* BLOCK: login screen staging area */
+.login-layout {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #081a08;
+}
+
+/* BLOCK: login card */
+.login-card {
+    background-color: #0b1e0b;
+    padding: 3rem;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    border: 1px solid #1a4d1a;
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-card h1 {
+    color: #4ade80;
+    text-align: center;
+    font-size: 2em;
+    margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+    color: #94a3b8;
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+}
+
+.login-error {
+    background-color: #ef4444;
+    color: white;
+    padding: 0.75rem;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+/* BLOCK: form inputs */
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-group label {
+    display: block;
+    color: #f8fafc;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 6px;
+    background-color: #0f2a10;
+    border: 1px solid #1a4d1a;
+    color: white;
+    font-size: 1rem;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #4ade80;
+}
+
+/* BLOCK: login button */
+.login-button {
+    width: 100%;
+    padding: 1rem;
+    background-color: #1a4d1a;
+    color: #4ade80;
+    border: 1px solid #4ade80;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.login-button:hover {
+    background-color: #4ade80;
+    color: #081a08;
+}

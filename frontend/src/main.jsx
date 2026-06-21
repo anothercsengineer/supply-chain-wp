@@ -3,14 +3,24 @@
 // BLOCK: importing core react libraries
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
-// BLOCK: importing global styles and main dashboard component
+// BLOCK: importing global styles and web-application components
 import './global.css'
-import App from './dashboard.jsx'
+import Dashboard from './app/dashboard.jsx'
+import Login from './app/login.jsx'
 
 // BLOCK: rendering the app to the browser screen
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <Routes>
+        {/* default page set to login gateway */}
+        <Route path="/" element={<Login />} />
+
+        {/* locked dashboard behind new URL */}
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Routes>
+    </BrowserRouter>
   </StrictMode>,
 )
