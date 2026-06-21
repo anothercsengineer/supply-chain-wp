@@ -49,12 +49,18 @@ export default function Login() {
                 <form onSubmit={handleLogin}>
                     <div className="input-group">
                         <label>Enter your username:</label>
-                        <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} required />
+                        <input type="text" value={username} onChange={(e) => {
+                            setUsername(e.target.value); 
+                            setError('');
+                        }} required />
                     </div>
 
                     <div className="input-group">
                         <label>Enter your password:</label>
-                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                        <input type="password" value={password} onChange={(e) => {
+                            setPassword(e.target.value);
+                            setError('');
+                        }} required />
                     </div>
 
                     <button type="submit" className="login-button">Access Dashboard</button>
