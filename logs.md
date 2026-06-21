@@ -89,3 +89,14 @@
 - **[21:47]** **Frontend Door Mechanism:** Added a logout button to the dashboard to allow secure local storage clearing and redirection.
 - **[22:18]** **Frontend Polling Leak:** Patched a critical React memory leak where the 3-second data fetch loop would continue running in the background even after a forced logout.
 - **[22:39]** **Backend Validation Firewall:** Protected the `/api/auth/register` route from null-value 500 server crashes by enforcing strict payload checks before engaging bcrypt hashing.
+
+---
+
+# *Chronological record of the v1.1.2 patch cycle*
+
+## Session 7: Edge-Case Bulletproofing
+*Goal: Harden the login mechanics against server crashes, brute-force empty payloads, and UX friction.*
+
+- **[23:00]** **Backend Login Firewall:** Fortified the `/api/auth/login` route with an input validation check to prevent fatal `bcrypt` crashes when receiving empty payloads.
+- **[23:08]** **Ghost Error Vanishing:** Upgraded the React `onChange` hooks in `login.jsx` to instantly clear UI error banners the millisecond a manager begins correcting a typo.
+- **[23:45]** **The JSON Death Trap:** Built a `content-type` header check to gracefully intercept catastrophic Node backend failures (502 HTML pages) before they freeze the React frontend.
