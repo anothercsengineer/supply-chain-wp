@@ -152,6 +152,13 @@ app.post('/api/auth/login', async (req, res) => {
     try {
         const { username, password } = req.body;
 
+        // BLOCK: input validation firewall
+        if (!username || !password) {
+            return res.status(400).json({
+                error: 'Missing required fields. Please provide both username and password.'
+            });
+        }
+
         const [managers] = await pool.query('SELECT * FROM managers WHERE username = ?', [username]);
         if (managers.length === 0) {
             return res.status(401).json({ error: 'Invalid username or password' });
