@@ -89,10 +89,15 @@ app.post('/api/parse-message', async (req, res) => {
         // BLOCK: saving events to the database with the company and workers IDs attached
         const sqlQuery = `INSERT INTO supply_events (company_id, worker_id, event_type, product, quantity, unit, location, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
         await pool.execute(sqlQuery, [
-            companyId, workerId, 
-            eventData.event_type, eventData.product, 
-            eventData.quantity, eventData.unit, 
-            eventData.location, eventData.status]);
+            companyId, 
+            workerId, 
+            eventData.event_type, 
+            eventData.product, 
+            eventData.quantity, 
+            eventData.unit || null, 
+            eventData.location, 
+            eventData.status || null
+        ]);
         const replyText = `✅ Logged: ${eventData.quantity} ${eventData.unit} of ${eventData.product} to ${eventData.location}`;
         res.type('text/xml').send(`<Response><Message>${replyText}</Message></Response>`);
     }   catch (error) {
