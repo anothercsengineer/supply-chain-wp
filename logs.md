@@ -65,3 +65,15 @@
 - **[04:19]** **Expanded Firewall:** Upgraded the Backend Firewall to check all `NOT NULL` fields (product, quantity, location) so it tells the worker exactly what detail they missed.
 - **[04:25]** **AI Scrubber:** Built a `.replace()` regex pipeline to automatically strip rogue Markdown syntax (like ````json`) out of the Gemini output before parsing it, solving the most common LLM crash vector.
 - **[04:33]** **Cloud Deployment Prep:** Created a `.env` file in the frontend to house `VITE_API_URL` and implemented `import.meta.env`, severing the hardcoded `localhost:5000` link. Added it to `.gitignore` to secure future keys.
+
+---
+
+# *Chronological record of the v1.1.0 minor update cycle*
+
+## Session 5: The Multi-Tenant Vault
+*Goal: Evolve the single-tenant prototype into a secure, multi-company SaaS architecture.*
+
+- **Database Redesign:** Rebuilt the MySQL schema from the ground up. Created `companies`, `managers`, and `workers` tables using `ON DELETE CASCADE` constraints to enforce strict data isolation.
+- **Backend Authentication:** Implemented military-grade `bcrypt` password hashing and `jsonwebtoken` (JWT) "digital passports" for secure manager registration and login sessions.
+- **Frontend Routing:** Installed `react-router-dom` to build a secure vault. Created a pristine, dark-mode Login screen and locked the main dashboard behind a JWT verification check.
+- **Twilio Worker Link:** Upgraded the `/parse-message` route to read Twilio Caller ID (`req.body.From`), dynamically verifying worker identity and instantly routing supply events to the exact company they belong to.
