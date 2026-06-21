@@ -8,6 +8,12 @@ import './dashboard.css'
 function Dashboard() {
   const navigate = useNavigate();
 
+  // BLOCK: logout mechanism
+  const handleLogout = () => {
+    localStorage.removeItem('daakchain_token');
+    navigate('/');
+  };
+
   // BLOCK: state management for supply events
   const [events, setEvents] = useState([]);
   const [isError, setIsError] = useState(false);
@@ -77,6 +83,7 @@ function Dashboard() {
       {/* BLOCK: top navigation bar */}
       <nav className="top-navbar">
         <h1>DaakChain Dashboard</h1>
+        <button onClick={handleLogout} className="logout-button">Log Out</button>
       </nav>
 
       {/* BLOCK: live event feed */}

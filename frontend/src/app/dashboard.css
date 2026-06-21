@@ -11,6 +11,9 @@
   padding: 1rem 2rem;
   border-bottom: 1px solid #1a4d1a;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .top-navbar h1 {
@@ -54,4 +57,21 @@
 .event-time {
   color: #94a3b8;
   font-size: 0.85rem;
+}
+
+/* BLOCK: logout button */
+.logout-button {
+  background-color: transparent;
+  color: #f02929;
+  border: 1px solid #f02929;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.logout-button:hover {
+  background-color: #f02929;
+  color: white;
 }
