@@ -110,6 +110,13 @@ app.post('/api/parse-message', async (req, res) => {
 app.post('/api/auth/register', async (req, res) => {
     try {
         const { companyName, username, password } = req.body;
+        
+        // BLOCK: input validation firewall
+        if (!companyName || !username || !password) {
+            return res.status(400).json({
+                error: 'Missing required fields. You must provide a companyName, username and password.'
+            });
+        }
 
         const [existing] = await pool.query('SELECT * FROM managers WHERE username = ?', [username]);
         if (existing.length > 0) {
