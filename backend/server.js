@@ -6,6 +6,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 
 dotenv.config();
 
@@ -75,6 +77,70 @@ app.post('/api/parse-message', async (req, res) => {
         </Response>
         `;
         res.type('text/xml').status(500).send(systemErrorTwiml);
+    }
+});
+
+// BLOCK: authentication routes
+app.post('/api/auth/register', async (req, res) => {
+    try {
+        const { companyName, username, password } = req.body;
+
+        const [existing] = await pool.query('SELECT * FROM managers WHERE username = ?', [username]);
+        if (existing.length > 0) {
+            return res.status(400).json({ error: 'Username is already taken!'});
+        }
+
+        const [companyResult] = await pool.query('INSERT INTO companies (name) VALUES (?)', [companyName]);
+        const companyId = companyResult.insertId;
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        await pool.query('INSERT INTO managers (company_id, username, password_hash) VALUES (?, ?, ?)',
+            [companyId, username, hashedPassword]
+        );
+
+        const token = jwt.sign(
+            { companyId: companyId, username: username },
+            process.env.JWT_SECRET || 'discrete_key',
+            { expiresIn: '24h' }
+        );
+
+        res.status(201).json({ message: 'Registration successful!', token: token });
+
+    } catch (error) {
+        console.error("Registration Error:", error);
+        res.status(500).json({ error: 'Failed to register your company.'});
+    }
+});
+
+// BLOCK: login logic
+app.post('/api/auth/login', async (req, res) => {
+    try {
+        const { username, password } = req.body;
+
+        const [managers] = await pool.query('SELECT * FROM managers WHERE username = ?', [username]);
+        if (managers.length === 0) {
+            return res.status(401).json({ error: 'Invalid username or password' });
+        }
+
+        const manager = managers[0];
+
+        const validPassword = await bcrypt.compare(password, manager.password_hash);
+        if (!validPassword) {
+            return res.status(401).json({ error: 'Invalid username or password'});
+        }
+
+        const token = jwt.sign(
+            { companyId: manager.company_id, username: manager.username },
+            process.env.JWT_SECRET || 'discrete_key',
+            { expiresIn: '24h' }
+        );
+
+        res.json({ message: 'Login successful!', token: token });
+    } catch (error) {
+        console.error("Login Error:", error);
+        res.status(500).json({ error: 'Failed to log in.' });
     }
 });
 
