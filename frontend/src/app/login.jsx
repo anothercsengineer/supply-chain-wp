@@ -23,6 +23,12 @@ export default function Login() {
                 body: JSON.stringify({ username, password })
             });
 
+            // BLOCK: ensuring that server sends back JSON data
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('Server is offline or unreachable. Please try again later.');
+            }
+            
             const data = await response.json();
 
             if (!response.ok) {
