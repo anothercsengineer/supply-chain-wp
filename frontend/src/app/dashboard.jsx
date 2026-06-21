@@ -39,9 +39,12 @@ function Dashboard() {
 
   // BLOCK: automatically fetching events from backend
   useEffect(() => {
+    let intervalId; 
+
     const fetchEvents = () => {
       const token = localStorage.getItem('daakchain_token');
       if (!token) {
+        clearInterval(intervalId);
         navigate('/'); // kick user back to login mechanism
         return;
       }
@@ -54,6 +57,7 @@ function Dashboard() {
         .then(response => {
           if (response.status === 401 || response.status == 403) {
             localStorage.removeItem('daakchain_token');
+            clearInterval(intervalId);
             navigate('/');
             throw new Error('Unauthorised');
           }
@@ -73,9 +77,9 @@ function Dashboard() {
     };
     fetchEvents();
     // TODO: consider migrating from short-polling to websockets to reduce wasted backend network requests in future
-    const intervalId = setInterval(fetchEvents, 3000);
+    intervalId = setInterval(fetchEvents, 3000);
     return () => clearInterval(intervalId);
-  }, []);
+  }, [navigate]);
 
   // BLOCK: main ui layout
   return (
