@@ -1,7 +1,7 @@
-# DaakChain Development Logs
+### DaakChain Development Logs
 
 ---
-### *Chronological record of the v1.0.0 build process*
+# *Chronological record of the v1.0.0 build process*
 
 ## Session 1: The Foundation
 *Goal: Set up the core architecture, backend, and database blueprints.*
@@ -46,3 +46,22 @@
 - **[01:18 - 01:26]** Wrote comprehensive, professional `README.md` architectural documents for all three individual directories (`frontend`, `backend`, `database`), plus "How to Run Locally" instructions in the root README.
 - **[01:30]** **Security Check:** Created a `.gitignore` file to permanently hide `node_modules` and the `.env` secret keys.
 - **[01:42]** **Version Control:** Initialized Git. Staged all files. Locked in the timeline with `git commit -m "init: unreleased local build of DaakChain v1.0.0"` and tagged it with `git tag v1.0.0`.
+
+---
+
+# *Chronological record of the v1.0.1 patch cycle*
+
+## Session 4: The v1.0.1 Patch Cycle
+*Goal: Polish the UI, eliminate architectural edge cases, and completely bulletproof the backend against crashes.*
+
+- **[02:22]** **UI Polish:** Implemented 3-second auto-polling (`setInterval`) so the React dashboard constantly refreshes with live data. Added a `// TODO` for future WebSocket scaling.
+- **[02:56]** **Backend Firewall:** Added an `if (!eventData.event_type)` check to intercept failed AI parses *before* they touch the MySQL database, preventing a fatal crash.
+- **[03:16]** **UI Polish:** Created an `isError` React state and built a bright red UI banner that dynamically appears if the Node server goes offline.
+- **[03:40]** **UI Polish:** Built a custom JavaScript timestamp formatter that dynamically converts raw ISO dates into highly readable "Today at X:XX PM" or "Yesterday at X:XX AM" strings.
+- **[03:45]** **Database Scale Patch:** Appended `LIMIT 100` to the SQL query to prevent an infinite memory loop in case the table grows to millions of rows.
+- **[03:58]** **UI Polish:** Added an `isLoading` React state to prevent the "Waiting for events" text from flashing glitchily during the initial server fetch.
+- **[04:07]** **Backend TwiML Fallback:** Replaced the generic JSON crash response with a raw TwiML XML response, ensuring the worker receives a professional text message even if the database catastrophically fails.
+- **[04:14]** **React Keys:** Swapped the anti-pattern `key={index}` to the database-driven `key={event.id}` to guarantee smooth, glitch-free UI updates.
+- **[04:19]** **Expanded Firewall:** Upgraded the Backend Firewall to check all `NOT NULL` fields (product, quantity, location) so it tells the worker exactly what detail they missed.
+- **[04:25]** **AI Scrubber:** Built a `.replace()` regex pipeline to automatically strip rogue Markdown syntax (like ````json`) out of the Gemini output before parsing it, solving the most common LLM crash vector.
+- **[04:33]** **Cloud Deployment Prep:** Created a `.env` file in the frontend to house `VITE_API_URL` and implemented `import.meta.env`, severing the hardcoded `localhost:5000` link. Added it to `.gitignore` to secure future keys.
