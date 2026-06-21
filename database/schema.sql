@@ -23,7 +23,7 @@ CREATE TABLE managers (
 CREATE TABLE workers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     company_id INT NOT NULL,
-    phone_number VARCHAR(20) UNIQUE NOT NULL,
+    phone_number VARCHAR(30) UNIQUE NOT NULL,
     name VARCHAR(50),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
