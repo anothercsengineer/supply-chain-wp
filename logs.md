@@ -73,7 +73,19 @@
 ## Session 5: The Multi-Tenant Vault
 *Goal: Evolve the single-tenant prototype into a secure, multi-company SaaS architecture.*
 
-- **Database Redesign:** Rebuilt the MySQL schema from the ground up. Created `companies`, `managers`, and `workers` tables using `ON DELETE CASCADE` constraints to enforce strict data isolation.
-- **Backend Authentication:** Implemented military-grade `bcrypt` password hashing and `jsonwebtoken` (JWT) "digital passports" for secure manager registration and login sessions.
-- **Frontend Routing:** Installed `react-router-dom` to build a secure vault. Created a pristine, dark-mode Login screen and locked the main dashboard behind a JWT verification check.
-- **Twilio Worker Link:** Upgraded the `/parse-message` route to read Twilio Caller ID (`req.body.From`), dynamically verifying worker identity and instantly routing supply events to the exact company they belong to.
+- **[11:40]** **Database Redesign:** Rebuilt the MySQL schema from the ground up. Created `companies`, `managers`, and `workers` tables using `ON DELETE CASCADE` constraints to enforce strict data isolation.
+- **[14:53]** **Backend Authentication:** Implemented military-grade `bcrypt` password hashing and `jsonwebtoken` (JWT) "digital passports" for secure manager registration and login sessions.
+- **[16:35]** **Frontend Routing:** Installed `react-router-dom` to build a secure vault. Created a pristine, dark-mode Login screen and locked the main dashboard behind a JWT verification check.
+- **[18:06]** **Twilio Worker Link:** Upgraded the `/parse-message` route to read Twilio Caller ID (`req.body.From`), dynamically verifying worker identity and instantly routing supply events to the exact company they belong to.
+
+---
+
+# *Chronological record of the v1.1.1 patch cycle*
+
+## Session 6: Database Expansion & Security Hotfixes
+*Goal: Expand database constraints to support Twilio caller ID routing, address critical security loopholes, resolve frontend memory leaks, and add missing functional mechanisms.*
+
+- **[18:27]** **Database Schema Expansion:** Caught a critical database constraint limit where `VARCHAR(20)` was too short for the 21-character Twilio `whatsapp:+` prefix, and successfully expanded the `phone_number` capacity.
+- **[21:47]** **Frontend Door Mechanism:** Added a logout button to the dashboard to allow secure local storage clearing and redirection.
+- **[22:18]** **Frontend Polling Leak:** Patched a critical React memory leak where the 3-second data fetch loop would continue running in the background even after a forced logout.
+- **[22:39]** **Backend Validation Firewall:** Protected the `/api/auth/register` route from null-value 500 server crashes by enforcing strict payload checks before engaging bcrypt hashing.
