@@ -136,7 +136,9 @@ app.post('/api/auth/register', async (req, res) => {
         const { companyName, username, password } = req.body;
         
         // BLOCK: input validation firewall
-        if (!companyName || !username || !password) {
+        if (!companyName || !username || !password || 
+            String(companyName).trim() === '' || String(username).trim() === '' || String(password).trim() === '') {
+
             return res.status(400).json({
                 error: 'Missing required fields. You must provide a companyName, username and password.'
             });
@@ -183,7 +185,9 @@ app.post('/api/auth/login', async (req, res) => {
         const { username, password } = req.body;
 
         // BLOCK: input validation firewall
-        if (!username || !password) {
+        if (!username || !password || 
+            String(username).trim() === '' || String(password).trim() === '') {
+                
             return res.status(400).json({
                 error: 'Missing required fields. Please provide both username and password.'
             });
