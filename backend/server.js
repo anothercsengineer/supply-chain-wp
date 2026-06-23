@@ -167,11 +167,11 @@ app.post('/api/auth/register', async (req, res) => {
             return res.status(400).json({ error: 'Username is already taken!'});
         }
 
-        const [companyResult] = await pool.query('INSERT INTO companies (name) VALUES (?)', [companyName]);
-        const companyId = companyResult.insertId;
-
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
+
+        const [companyResult] = await pool.query('INSERT INTO companies (name) VALUES (?)', [companyName]);
+        const companyId = companyResult.insertId;
 
         await pool.query('INSERT INTO managers (company_id, username, password_hash) VALUES (?, ?, ?)',
             [companyId, username, hashedPassword]
