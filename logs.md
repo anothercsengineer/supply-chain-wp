@@ -150,3 +150,17 @@
 
 - **[02:26]** **Bcrypt DDoS Neutralization:** Enforced a strict 30-character maximum ceiling on all password inputs within the authentication routes. This mathematically eliminates the possibility of CPU-saturation Denial of Service attacks caused by artificially inflated hash comparison cycles.
 - **[02:30]** **SQL Type-Mismatch Firewall:** Installed an `isNaN()` validation layer immediately after the LLM payload extraction. This protects the MySQL `quantity` integer column from fatal `Data truncation` crashes caused by linguistic LLM hallucinations (e.g., parsing "A few" instead of "5").
+
+---
+
+# *Chronological record of the v1.1.8 patch cycle*
+
+## Session 13: The Mariana Trench (Zero-Day & V8 Hardening)
+*Goal: Neutralize cryptographic timing attacks, eliminate zero-day spoofing vectors, and patch microscopic JavaScript V8 engine quirks.*
+
+- **[02:46]** **Orphaned Data Prevention:** Reordered the registration execution flow in `server.js` to process the CPU-intensive `bcrypt` hash *before* executing the `companies` database insertion. This guarantees that if the cryptographic sequence fails, the database remains pristine and free of orphaned or dangling rows.
+- **[02:52]** **JSON Death Trap II:** Installed a rigorous `content-type` header firewall into the `dashboard.jsx` auto-polling engine. This intercepts 502 HTML pages and Vite fallback responses before they reach the React JSON parser, preventing fatal `Unexpected token < in JSON` crashes and ensuring graceful degradation to the "Connection Lost" state.
+- **[02:54]** **Webhook Spoofing Firewall:** Locked down the `/api/parse-message` route by requiring a strict URL query secret. This prevents malicious actors from injecting fake supply chain events into the database by spoofing worker phone numbers.
+- **[02:59]** **Cryptographic Timing Attack Prevention:** Rewrote the `/api/auth/login` logic to execute a dummy `bcrypt.compare` operation against a static hash when a requested username does not exist in the database. This ensures that all failed logins consume the exact same CPU time, mathematically blinding hackers attempting User Enumeration timing attacks.
+- **[03:13]** **Express Middleware Crash Firewall:** Installed a global error-handling middleware at the base of the routing engine. This intercepts native `SyntaxError` crashes caused by syntactically invalid JSON payloads, preventing the backend from exposing internal HTML stack traces and returning a secure JSON error instead.
+- **[03:18]** **Whitespace Integer Coercion:** Refactored the `quantity` LLM extraction logic to enforce strict integer casting (`parseInt`). This defeats a bizarre JavaScript quirk where `isNaN(" ")` evaluates to `false`, intercepting hallucinated whitespace before it triggers a fatal `Data truncation` MySQL crash.
