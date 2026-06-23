@@ -92,7 +92,9 @@ app.post('/api/parse-message', async (req, res) => {
             return res.type('text/xml').send(errorTwiml);
         }
 
-        if (isNaN(eventData.quantity)) {
+        const parsedQuantity = parseInt(eventData.quantity, 10); // casts quantity to integer explicitly to prevent whitespace coercion
+
+        if (isNaN(parsedQuantity)) {
             console.log("Rejecting a non-numeric quantity returned by LLM to prevent SQL crash.");
 
             const typeErrorTwiml = `
@@ -131,7 +133,7 @@ app.post('/api/parse-message', async (req, res) => {
             workerId, 
             eventData.event_type, 
             eventData.product, 
-            eventData.quantity, 
+            parsedQuantity, // using a sanitized integer here 
             eventData.unit || null, 
             eventData.location, 
             eventData.status || null
