@@ -145,9 +145,9 @@ app.post('/api/auth/register', async (req, res) => {
             });
         }
 
-        if (password.length < 6) {
+        if (password.length < 6 || password.length > 30) {
             return res.status(400).json({
-                error: 'Security Alert: Password must be at least 6 characters long.'
+                error: 'Security Alert: Password must be between 6 and 30 characters long.'
             });
         }
 
@@ -192,6 +192,12 @@ app.post('/api/auth/login', async (req, res) => {
             return res.status(400).json({
                 error: 'Missing required fields. Please provide both username and password.'
             });
+        }
+
+        if (password.length > 30) {
+            return res.status(400).json({
+                error: "Security Alert: Entered password exceeds maximum allowed limit of 30 characters."
+            })
         }
 
         const [managers] = await pool.query('SELECT * FROM managers WHERE username = ?', [username]);
