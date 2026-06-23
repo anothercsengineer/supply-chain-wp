@@ -40,6 +40,12 @@ app.post('/api/parse-message', async (req, res) => {
     try {
         const rawMessage = req.body.Body || req.body.message;
 
+        // BLOCK: api drain firewall
+        if (!rawMessage || rawMessage.trim() === '') {
+            console.log("Rejected empty payload to save AI credits.");
+            return res.status(400).json({ error: "Empty message payload rejected."});
+        }
+
         const response = await ai.models.generateContent({
             model: 'gemini-3.5-flash',
             contents: `Extract supply chain event details from this message : "${rawMessage}". 
