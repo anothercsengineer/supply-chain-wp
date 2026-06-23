@@ -84,6 +84,17 @@ app.post('/api/parse-message', async (req, res) => {
             `;
             return res.type('text/xml').send(errorTwiml);
         }
+
+        if (isNaN(eventData.quantity)) {
+            console.log("Rejecting a non-numeric quantity returned by LLM to prevent SQL crash.");
+
+            const typeErrorTwiml = `
+                <Response>
+                    <Message>Sorry, I need an exact number for the quantity. Please try again with numerical values (e.g., "5 units").</Message>
+                </Response>
+            `;
+            return res.type('text/xml').send(typeErrorTwiml);
+        }
         
         const incomingNumber = req.body.From;
         
