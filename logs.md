@@ -120,3 +120,13 @@
 
 - **[01:31]** **AI Hallucination Trap:** Isolated the `JSON.parse` execution in `server.js` within a micro `try...catch` block. This prevents the Node server from fatally crashing when Gemini outputs conversational text instead of strict JSON, allowing for graceful Twilio XML fallback responses.
 - **[01:43]** **Unmounted State Protection:** Wrapped all asynchronous React state updates (`setEvents`, `setIsError`) in `dashboard.jsx` inside an `isMounted` flag. This cleanly discards network responses that arrive *after* a user has logged out, eliminating the dreaded React "unmounted component" memory leak.
+
+---
+
+# *Chronological record of the v1.1.5 patch cycle*
+
+## Session 10: Deep Architectural Hardening
+*Goal: Secure the backend against edge-case cost drains and strictly enforce cryptographic requirements.*
+
+- **[01:55]** **API Drain Firewall:** Implemented a strict payload check at the root of the Twilio webhook to intercept empty inputs before they trigger Google Gemini, saving computational resources and preventing API credit drain.
+- **[02:04]** **Cryptographic Entropy Enforcement:** Added a strict 6-character minimum complexity requirement to the `/api/auth/register` route to ensure all hashed passwords maintain sufficient entropy to withstand brute-force attacks.
