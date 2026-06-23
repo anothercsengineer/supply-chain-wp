@@ -100,3 +100,13 @@
 - **[23:00]** **Backend Login Firewall:** Fortified the `/api/auth/login` route with an input validation check to prevent fatal `bcrypt` crashes when receiving empty payloads.
 - **[23:08]** **Ghost Error Vanishing:** Upgraded the React `onChange` hooks in `login.jsx` to instantly clear UI error banners the millisecond a manager begins correcting a typo.
 - **[23:45]** **The JSON Death Trap:** Built a `content-type` header check to gracefully intercept catastrophic Node backend failures (502 HTML pages) before they freeze the React frontend.
+
+---
+
+# *Chronological record of the v1.1.3 patch cycle*
+
+## Session 8: Deep System Optimization
+*Goal: Eradicate race conditions and secure the database bridge against edge-case undefined variables.*
+
+- **[23:58]** **The AI Undefined Fallback:** Fortified the MySQL `INSERT` statement in the backend to gracefully handle missing LLM keys by explicitly falling back to `NULL`, preventing fatal `mysql2` crashes.
+- **[00:04]** **Stampede Prevention Engine:** Completely rewrote the frontend auto-polling engine. Replaced the rigid `setInterval` loop with a recursive, mount-aware `setTimeout` sequence to definitively eliminate overlapping network requests and memory leaks.
