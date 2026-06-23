@@ -66,14 +66,18 @@ function Dashboard() {
           return response.json();
         })
         .then(data => {
-          setEvents(data);
-          setIsError(false);
-          setIsLoading(false);
+          if (isMounted) {
+            setEvents(data);
+            setIsError(false);
+            setIsLoading(false);
+          }
         })
         .catch(error => {
-          console.error("Error fetching events:", error);
-          setIsError(true);
-          setIsLoading(false);
+          if (isMounted) {
+            console.error("Error fetching events:", error);
+            setIsError(true);
+            setIsLoading(false);
+          }
         })
         .finally(() => {
           if (isMounted) {
