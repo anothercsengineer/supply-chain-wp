@@ -140,3 +140,13 @@
 
 - **[02:10]** **Invisible Credentials Exploit:** Hardened the Registration and Login firewalls with aggressive `.trim()` checks, ensuring that malicious actors cannot register ghost administrators using whitespace-only strings or bypass the 6-character cryptographic minimum.
 - **[02:15]** **Webhook Log Overflow Prevention:** Replaced the 400 JSON rejection payloads in the `/api/parse-message` route with silent `TwiML` XML read receipts (`<Response></Response>`). This prevents Twilio from experiencing parsing crashes and overflowing the production error logs with `11200 HTTP Retrieval Failures` when the backend blocks rogue bot traffic.
+
+---
+
+# *Chronological record of the v1.1.7 patch cycle*
+
+## Session 12: Absolute Backend Fortification
+*Goal: Neutralize catastrophic Denial of Service vectors and secure the SQL database against LLM type-mismatches.*
+
+- **[02:26]** **Bcrypt DDoS Neutralization:** Enforced a strict 30-character maximum ceiling on all password inputs within the authentication routes. This mathematically eliminates the possibility of CPU-saturation Denial of Service attacks caused by artificially inflated hash comparison cycles.
+- **[02:30]** **SQL Type-Mismatch Firewall:** Installed an `isNaN()` validation layer immediately after the LLM payload extraction. This protects the MySQL `quantity` integer column from fatal `Data truncation` crashes caused by linguistic LLM hallucinations (e.g., parsing "A few" instead of "5").
