@@ -62,6 +62,13 @@ function Dashboard() {
             navigate('/');
             throw new Error('Unauthorised');
           }
+
+          // BLOCK: ensuring that the server will send back JSON data before parsing it
+          const contentType = response.headers.get('content-type');
+          if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Server is offline or unreachable.');
+          }
+          
           if (!response.ok) throw new Error("Server offline!");
           return response.json();
         })
