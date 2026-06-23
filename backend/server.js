@@ -50,7 +50,20 @@ app.post('/api/parse-message', async (req, res) => {
         
         // BLOCK: sanitizing LLM output to remove any accidental Markdown formatting
         const cleanJsonString = response.text.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const eventData = JSON.parse(cleanJsonString);
+        let eventData;
+
+        try {
+            eventData = JSON.parse(cleanJsonString);
+        } catch (parseError) {
+            console.error("LLM Hallucination Detected! Non-JSON output:", cleanJsonString);
+
+            const hallucinationTwiml = `
+                <Response>
+                    <Message>My sincere apologies, I could not understand the format. Can you please make sure you explcitly mention the quantity, product and location?</Message>
+                </Response>
+            `;
+            return res.type('text/xml').send(hallucinationTwiml);
+        }
 
         // BLOCK: strict database safety firewall
         const isMissing = (val) => !val || String(val).toLowerCase() === "null";
