@@ -265,6 +265,16 @@ app.get('/api/events', async (req, res) => {
     }
 });
 
+// BLOCK: middleware handling global error
+app.use((err, req, res, next) => {
+    // intercepting native Express JSON parsing crashes before HTML stack traces leaks
+    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+        console.error("CRITICAL ALERT: Malformed JSON payload attack blocked!");
+        return res.status(400).json({ error: 'Invalid JSON payload structure.'});
+    }
+    next();
+});
+
 // BLOCK: server initialisation
 app.listen(PORT, () => {
     console.log(`The server is running on port ${PORT}`)
