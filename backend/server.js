@@ -142,6 +142,12 @@ app.post('/api/auth/register', async (req, res) => {
             });
         }
 
+        if (password.length < 6) {
+            return res.status(400).json({
+                error: 'Security Alert: Password must be at least 6 characters long.'
+            });
+        }
+
         const [existing] = await pool.query('SELECT * FROM managers WHERE username = ?', [username]);
         if (existing.length > 0) {
             return res.status(400).json({ error: 'Username is already taken!'});
