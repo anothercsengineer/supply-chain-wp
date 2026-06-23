@@ -110,3 +110,13 @@
 
 - **[23:58]** **The AI Undefined Fallback:** Fortified the MySQL `INSERT` statement in the backend to gracefully handle missing LLM keys by explicitly falling back to `NULL`, preventing fatal `mysql2` crashes.
 - **[00:04]** **Stampede Prevention Engine:** Completely rewrote the frontend auto-polling engine. Replaced the rigid `setInterval` loop with a recursive, mount-aware `setTimeout` sequence to definitively eliminate overlapping network requests and memory leaks.
+
+---
+
+# *Chronological record of the v1.1.4 patch cycle*
+
+## Session 9: The Silent Failures
+*Goal: Intercept hidden unmounted-state memory leaks and protect the core AI parsing sequence from LLM hallucinations.*
+
+- **[01:31]** **AI Hallucination Trap:** Isolated the `JSON.parse` execution in `server.js` within a micro `try...catch` block. This prevents the Node server from fatally crashing when Gemini outputs conversational text instead of strict JSON, allowing for graceful Twilio XML fallback responses.
+- **[01:43]** **Unmounted State Protection:** Wrapped all asynchronous React state updates (`setEvents`, `setIsError`) in `dashboard.jsx` inside an `isMounted` flag. This cleanly discards network responses that arrive *after* a user has logged out, eliminating the dreaded React "unmounted component" memory leak.
