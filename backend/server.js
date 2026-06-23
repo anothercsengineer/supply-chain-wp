@@ -43,7 +43,7 @@ app.post('/api/parse-message', async (req, res) => {
         // BLOCK: api drain firewall
         if (!rawMessage || rawMessage.trim() === '') {
             console.log("Rejected empty payload to save AI credits.");
-            return res.status(400).json({ error: "Empty message payload rejected."});
+            return res.type('text/xml').send('<Response></Response>');
         }
 
         const response = await ai.models.generateContent({
@@ -89,7 +89,8 @@ app.post('/api/parse-message', async (req, res) => {
         
         // BLOCK: identifying the worker on whatsapp via caller ID
         if (!incomingNumber) {
-            return res.status(400).json({ error: "Missing sender phone number" });
+            console.log("Rejected payload with missing sender phone number.");
+            return res.type('text/xml').send('<Response></Response>');
         }
         const [workers] = await pool.query('SELECT * FROM workers WHERE phone_number = ?', [incomingNumber]);
         
@@ -187,7 +188,7 @@ app.post('/api/auth/login', async (req, res) => {
         // BLOCK: input validation firewall
         if (!username || !password || 
             String(username).trim() === '' || String(password).trim() === '') {
-                
+
             return res.status(400).json({
                 error: 'Missing required fields. Please provide both username and password.'
             });
