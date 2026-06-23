@@ -130,3 +130,13 @@
 
 - **[01:55]** **API Drain Firewall:** Implemented a strict payload check at the root of the Twilio webhook to intercept empty inputs before they trigger Google Gemini, saving computational resources and preventing API credit drain.
 - **[02:04]** **Cryptographic Entropy Enforcement:** Added a strict 6-character minimum complexity requirement to the `/api/auth/register` route to ensure all hashed passwords maintain sufficient entropy to withstand brute-force attacks.
+
+---
+
+# *Chronological record of the v1.1.6 patch cycle*
+
+## Session 11: The Final Edge Cases
+*Goal: Eradicate invisible database ghosting and protect the Twilio production logs from error overflow.*
+
+- **[02:10]** **Invisible Credentials Exploit:** Hardened the Registration and Login firewalls with aggressive `.trim()` checks, ensuring that malicious actors cannot register ghost administrators using whitespace-only strings or bypass the 6-character cryptographic minimum.
+- **[02:15]** **Webhook Log Overflow Prevention:** Replaced the 400 JSON rejection payloads in the `/api/parse-message` route with silent `TwiML` XML read receipts (`<Response></Response>`). This prevents Twilio from experiencing parsing crashes and overflowing the production error logs with `11200 HTTP Retrieval Failures` when the backend blocks rogue bot traffic.
