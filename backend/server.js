@@ -38,6 +38,13 @@ app.get('/', (req, res) => {
 // BLOCK: gemini route testing
 app.post('/api/parse-message', async (req, res) => {
     try {
+        // BLOCK: webhook spoofing firewall
+        const expectedSecret = process.env.TWILIO_WEBHOOK_SECRET || 'secret_key';
+        if (req.query.secret !== expectedSecret) {
+            console.warn("CRITICAL ALERT: Blocked unauthorized webhook injection attempt!");
+            return res.type('text/xml').send('<Response></Response>');
+        }
+        
         const rawMessage = req.body.Body || req.body.message;
 
         // BLOCK: api drain firewall
