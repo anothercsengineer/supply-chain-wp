@@ -219,14 +219,15 @@ app.post('/api/auth/login', async (req, res) => {
         }
 
         const [managers] = await pool.query('SELECT * FROM managers WHERE username = ?', [username]);
-        if (managers.length === 0) {
-            return res.status(401).json({ error: 'Invalid username or password' });
-        }
 
         const manager = managers[0];
 
-        const validPassword = await bcrypt.compare(password, manager.password_hash);
-        if (!validPassword) {
+        const dummyHash = "$2b$10$Ep9.3Q.EIt6I2M8oE3/wU.S6Y16c87H27XgQd2u/4p1B1kQJ6i0aK"; // dummy bcrpyt hash to consume CPU time if prompted user does not exist
+        const hashToCompare = manager ? manager.password_hash : dummyHash;
+
+        const validPassword = await bcrypt.compare(password, hashToCompare);
+
+        if (!manager || !validPassword) {
             return res.status(401).json({ error: 'Invalid username or password'});
         }
 
