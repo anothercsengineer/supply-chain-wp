@@ -72,10 +72,35 @@ app.post('/api/parse-message', async (req, res) => {
             return res.type('text/xml').send('<Response></Response>');
         }
 
+        const incomingNumber = req.body.From;
+        
+        // BLOCK: identifying the worker on whatsapp via caller ID
+        if (!incomingNumber) {
+            console.log("Rejected payload with missing sender phone number.");
+            return res.type('text/xml').send('<Response></Response>');
+        }
+        const [workers] = await pool.query('SELECT * FROM workers WHERE phone_number = ?', [incomingNumber]);
+        
+        if (workers.length === 0) {
+            console.log("Rejected unregistered phone number:", incomingNumber);
+            return res.type('text/xml').send(`
+                <Response>
+                    <Message>❌ Unauthorised: This phone number is not registered to any distributor registered on DaakChain. Kindly contact your manager.</Message>
+                </Response>
+                `);
+        }
+
+        const workerId = workers[0].id;
+        const companyId = workers[0].company_id;
+        const workerCity = workers[0].city || "Unknown";
+
         const response = await ai.models.generateContent({
             model: 'gemini-3.5-flash',
-            contents: `Extract supply chain event details from this message : "${rawMessage}". 
-            Respond ONLY with a valid JSON object containing these exact keys: event_type, product, quantity, unit, location, status.` // NOTE: prompt has to be restructured in future to map Store IDs
+            contents: `This message is from a supply worker stationed in ${workerCity}.
+            Extract supply chain event details from this message : "${rawMessage}".
+            Respond ONLY with a valid JSON object containing these exact keys: event_type, product, quantity, unit, location, status, lat, lng.
+            For 'lat' and 'lng', intelligently estimate the GPS coordinates of the location. Use the worker's city ("${workerCity}") to figure
+            out the geographic context if the location is vague (like "Sector 3"). If you absolutely cannot determine it, return null.` // NOTE: prompt has to be restructured in future to map Store IDs
         });
 
         console.log("GEMINI RAW OUTPUT:", response.text);
@@ -124,29 +149,9 @@ app.post('/api/parse-message', async (req, res) => {
             return res.type('text/xml').send(typeErrorTwiml);
         }
         
-        const incomingNumber = req.body.From;
-        
-        // BLOCK: identifying the worker on whatsapp via caller ID
-        if (!incomingNumber) {
-            console.log("Rejected payload with missing sender phone number.");
-            return res.type('text/xml').send('<Response></Response>');
-        }
-        const [workers] = await pool.query('SELECT * FROM workers WHERE phone_number = ?', [incomingNumber]);
-        
-        if (workers.length === 0) {
-            console.log("Rejected unregistered phone number:", incomingNumber);
-            return res.type('text/xml').send(`
-                <Response>
-                    <Message>❌ Unauthorised: This phone number is not registered to any distributor registered on DaakChain. Kindly contact your manager.</Message>
-                </Response>
-                `);
-        }
-
-        const workerId = workers[0].id;
-        const companyId = workers[0].company_id;
-        
         // BLOCK: saving events to the database with the company and workers IDs attached
-        const sqlQuery = `INSERT INTO supply_events (company_id, worker_id, event_type, product, quantity, unit, location, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+        const sqlQuery = `INSERT INTO supply_events (company_id, worker_id, event_type, product, quantity, unit, location, status, lat, lng) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
         await pool.execute(sqlQuery, [
             companyId, 
             workerId, 
@@ -155,7 +160,9 @@ app.post('/api/parse-message', async (req, res) => {
             parsedQuantity, // using a sanitized integer here 
             eventData.unit || null, 
             eventData.location, 
-            eventData.status || null
+            eventData.status || null,
+            eventData.lat || null,
+            eventData.lng || null,
         ]);
         io.to(`company_${companyId}`).emit('newEvent');
         const replyText = `✅ Logged: ${eventData.quantity} ${eventData.unit} of ${eventData.product} to ${eventData.location}`;

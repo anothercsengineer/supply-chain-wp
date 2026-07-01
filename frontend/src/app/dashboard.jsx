@@ -3,8 +3,21 @@
 // BLOCK: importing react hooks and styles
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './dashboard.css'
+import './dashboard.css';
+import 'leaflet/dist/leaflet.css';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import L from 'leaflet';
 import { io } from 'socket.io-client';
+
+// BLOCK: keeps default leaflet marker icons from breaking in react/vite
+import icon from 'leaflet/dist/images/marker-icon.png';
+import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+let DefaultIcon = L.icon({
+  iconUrl: icon,
+  shadowUrl: iconShadow,
+  iconAnchor: [12,41]
+});
+L.Marker.prototype.options.icon = DefaultIcon;
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -116,34 +129,62 @@ function Dashboard() {
 
       {/* BLOCK: live event feed */}
       <main className="dashboard-content">
-        {/* BLOCK: error banner */}
-        {isError && (
-          <div style={{ backgroundColor: '#f02929', color: 'white', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center' }}>
-            <strong>Connection Lost:</strong> Unable to access DaakChain servers for the moment. Please try again later.
-          </div>
-        )}
-        {/* BLOCK: loading text */}
-        {isLoading ? (
-          <p style={{color: '#94a3b8' }}>Loading recent supply updates...</p>
-        ) : events.length == 0 && !isError ? (
-          <p style={{color: '#94a3b8' }}>Waiting for incoming WhatsApp events...</p>
-        ) : (
-          events.map((event) => (
-            <div className="event-card" key={event.id}>
-              {/* BLOCK: individual event card */}
-              <div className="event-header">
-                <span className="event-type">{event.event_type}</span>
-                <span className="event-time">
-                  {formatTimestamp(event.created_at)}
-                </span>
-              </div>
-              <div className="event-body">
-                <p><strong>Item:</strong> {event.quantity} {event.unit} {event.product}</p>
-                <p><strong>To:</strong> {event.location}</p>
-              </div>
+        <div className="event-feed">
+          {/* BLOCK: error banner */}
+          {isError && (
+            <div style={{ backgroundColor: '#f02929', color: 'white', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', textAlign: 'center' }}>
+              <strong>Connection Lost:</strong> Unable to access DaakChain servers for the moment. Please try again later.
             </div>
-          ))
-        )}
+          )}
+          {/* BLOCK: loading text */}
+          {isLoading ? (
+            <p style={{color: '#94a3b8' }}>Loading recent supply updates...</p>
+          ) : events.length == 0 && !isError ? (
+            <p style={{color: '#94a3b8' }}>Waiting for incoming WhatsApp events...</p>
+          ) : (
+            events.map((event) => (
+              <div className="event-card" key={event.id}>
+                {/* BLOCK: individual event card */}
+                <div className="event-header">
+                  <span className="event-type">{event.event_type}</span>
+                  <span className="event-time">
+                    {formatTimestamp(event.created_at)}
+                  </span>
+                </div>
+                <div className="event-body">
+                  <p><strong>Item:</strong> {event.quantity} {event.unit} {event.product}</p>
+                  <p><strong>To:</strong> {event.location}</p>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Right portion: Live Map */}
+        <div className="map-container">
+          <MapContainer center={[20.5937, 78.9629]} zoom={5} style={{ height: '100%', width: '100%' }}>
+            <TileLayer
+              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              attribution='&copy; <a href="https://carto.com/">CartoDB</a>'
+            />
+
+            {/* plotting of events if Gemini successfully extracted GPS coordinates */}
+            {events.map((event) => {
+              if (event.lat && event.lng) {
+                return (
+                  <Marker key={`map-${event.id}`} position={[event.lat, event.lng]}>
+                    <Popup>
+                      <strong style={{color: '#081a08'}}>{event.product}</strong><br/>
+                      {event.quantity} {event.unit}<br/>
+                      {event.location}
+                    </Popup>
+                  </Marker>
+                );
+              }
+              return null;
+            })}
+          </MapContainer>
+        </div>
       </main>
     </div>
   )

@@ -25,6 +25,7 @@ CREATE TABLE workers (
     company_id INT NOT NULL,
     phone_number VARCHAR(30) UNIQUE NOT NULL,
     name VARCHAR(50),
+    city VARCHAR(30),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
 );
@@ -40,6 +41,8 @@ CREATE TABLE supply_events (
     unit VARCHAR(20),
     location VARCHAR(255) NOT NULL,
     status VARCHAR(50),
+    lat DECIMAL(10, 8),                                                                                                                         
+    lng DECIMAL(11, 8),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
     FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE SET NULL
