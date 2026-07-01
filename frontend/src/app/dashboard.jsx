@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './dashboard.css'
+import { io } from 'socket.io-client';
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -37,15 +38,13 @@ function Dashboard() {
     }
   };
 
-  // BLOCK: automatically fetching events from backend
+  // BLOCK: automatically fetching events from backend and listening to WebSockets
   useEffect(() => {
-    let timeoutId;
     let isMounted = true; // tracks if the user is still active in session
 
     const fetchEvents = () => {
       const token = localStorage.getItem('daakchain_token');
       if (!token || !isMounted) {
-        clearTimeout(timeoutId);
         if (!token && isMounted) navigate('/'); // kick user back to login mechanism
         return;
       }
@@ -58,7 +57,6 @@ function Dashboard() {
         .then(response => {
           if (response.status === 401 || response.status == 403) {
             localStorage.removeItem('daakchain_token');
-            clearTimeout(timeoutId);
             navigate('/');
             throw new Error('Unauthorised');
           }
@@ -85,18 +83,25 @@ function Dashboard() {
             setIsError(true);
             setIsLoading(false);
           }
-        })
-        .finally(() => {
-          if (isMounted) {
-            timeoutId = setTimeout(fetchEvents, 3000);
-          }
-        })
+        });
     };
     fetchEvents();
-    // TODO: consider migrating from short-polling to websockets to reduce wasted backend network requests in future
+    
+    // BLOCK: real-time WebSocket connection
+    const token = localStorage.getItem('daakchain_token');
+    let socket;
+    if (token) {
+      socket = io(import.meta.env.VITE_API_URL);
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      socket.emit('joinCompany', payload.companyId);
+      socket.on('newEvent', () => {
+        console.log("⚡ Real-time update received!");
+        fetchEvents();
+      });
+    }
     return () => {
       isMounted = false;
-      clearTimeout(timeoutId);
+      if (socket) socket.disconnect(); // truncates the tunnel after user logs out
     };
   }, [navigate]);
 

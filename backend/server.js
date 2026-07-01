@@ -8,10 +8,29 @@ import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
 
 dotenv.config();
 
 const app = express();
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+    cors: {
+        origin: "*", // connection to react frontend
+        methods: ["GET", "POST"]
+    }
+});
+
+// BLOCK: WebSocket connection handler
+io.on('connection', (socket) => {
+    console.log('🟢 New dashboard connected:', socket.id);
+
+    socket.on('joinCompany', (companyId) => {
+        socket.join(`company_${companyId}`);
+        console.log(`🔒 Dashboard ${socket.id} joined room: company_${companyId}`);
+    });
+});
 const PORT = process.env.PORT || 5000;
 
 // BLOCK: gemini AI initialisation
@@ -138,6 +157,7 @@ app.post('/api/parse-message', async (req, res) => {
             eventData.location, 
             eventData.status || null
         ]);
+        io.to(`company_${companyId}`).emit('newEvent');
         const replyText = `✅ Logged: ${eventData.quantity} ${eventData.unit} of ${eventData.product} to ${eventData.location}`;
         res.type('text/xml').send(`<Response><Message>${replyText}</Message></Response>`);
     }   catch (error) {
@@ -278,6 +298,6 @@ app.use((err, req, res, next) => {
 });
 
 // BLOCK: server initialisation
-app.listen(PORT, () => {
+httpServer.listen(PORT, () => {
     console.log(`The server is running on port ${PORT}`)
 });
