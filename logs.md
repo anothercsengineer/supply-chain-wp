@@ -164,3 +164,24 @@
 - **[02:59]** **Cryptographic Timing Attack Prevention:** Rewrote the `/api/auth/login` logic to execute a dummy `bcrypt.compare` operation against a static hash when a requested username does not exist in the database. This ensures that all failed logins consume the exact same CPU time, mathematically blinding hackers attempting User Enumeration timing attacks.
 - **[03:13]** **Express Middleware Crash Firewall:** Installed a global error-handling middleware at the base of the routing engine. This intercepts native `SyntaxError` crashes caused by syntactically invalid JSON payloads, preventing the backend from exposing internal HTML stack traces and returning a secure JSON error instead.
 - **[03:18]** **Whitespace Integer Coercion:** Refactored the `quantity` LLM extraction logic to enforce strict integer casting (`parseInt`). This defeats a bizarre JavaScript quirk where `isNaN(" ")` evaluates to `false`, intercepting hallucinated whitespace before it triggers a fatal `Data truncation` MySQL crash.
+
+---
+
+# *Chronological record of the v1.2.0 feature cycle*
+
+## Session 14: Real-Time Architecture & Geolocation
+*Goal: Evolve the dashboard from a static table into a real-time, zero-latency supply chain command center.*
+
+- **[23:15]** **WebSocket Engine:** Replaced the legacy 3-second HTTP polling loop with a persistent Socket.io tunnel. The backend now instantly pushes `newEvent` signals directly to the frontend the millisecond a Twilio webhook completes database insertion.
+- **[00:11]** **Secure Multi-Tenant Broadcasting:** Structured the WebSocket server to assign connected dashboards to isolated `company_ID` rooms. The frontend locally decodes its JWT digital passport to request its specific room, ensuring companies only receive real-time signals for their own supply events.
+- **[01:12]** **Database Geolocation Anchor:** Expanded the `supply_events` SQL schema with high-precision `DECIMAL(10,8)` columns for `lat` and `lng`. Additionally, injected a `city` column into the `workers` table to serve as a geographical anchor.
+- **[01:29]** **AI Geolocation Context Engine:** Restructured the `/api/parse-message` execution flow to fetch the worker's assigned `city` *before* invoking the LLM. Injected this city into the Gemini prompt, allowing the AI to flawlessly estimate exact GPS coordinates for extremely vague, hyper-local locations (e.g., "Station godown" -> Bardhaman Railway Station).
+- **[01:43]** **Live Map UI:** Integrated `react-leaflet` into the React dashboard, splitting the layout into a 2-column event feed and dark-mode CartoDB map. The map listens to the WebSocket engine and plots dynamic delivery pins across India in real-time.
+
+## Session 15: Fleet Management
+*Goal: Build a secure, user-friendly frontend portal to manage AI-tracked delivery agents.*
+
+- **[23:13]** **Worker Onboarding API:** Built the `/api/workers` backend routes securely behind the JWT digital passport firewall. This prevents unauthorized users from extracting fleet data and blocks duplicate WhatsApp numbers from crashing the database during insertion.
+- **[00:24]** **Worker Management Portal:** Engineered a custom matrix-themed React UI (`workers.jsx`) allowing managers to visually register new delivery agents. Instantly synchronizes with the MySQL database and securely injects geographical anchor data for the AI engine.
+
+---
