@@ -1,0 +1,78 @@
+/* BLOCK: global structure */
+.workers-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.workers-content {
+    padding: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* BLOCK: form design */
+.onboarding-form, .worker-list {
+    background-color: #0B1E0B;
+    border: 1px solid #1A4D1A;
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    color: #4ADE80;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+.form-group input {
+    background-color: #081A08;
+    border: 1px solid #1A4D1A;
+    color: white;
+    padding: 0.75rem;
+    border-radius: 4px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: #4ADE80;
+}
+
+/* BLOCK: buttons and items in list */
+.submit-button {
+    background-color: #1A4D1A;
+    color: #4ADE80;
+    border: 1px solid #4ADE80;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;
+    margin-top: 1rem;
+    transition: all 2.0s;
+}
+
+.submit-button:hover {
+    background-color: #4ADE80;
+    color: #081A08;
+}
+
+.worker-row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #1A4D1A;
+    padding: 1rem 0;
+}
+
+.worker-row:last-child {
+    border-bottom: none;
+}

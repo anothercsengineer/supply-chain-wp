@@ -124,7 +124,10 @@ function Dashboard() {
       {/* BLOCK: top navigation bar */}
       <nav className="top-navbar">
         <h1>DaakChain Dashboard</h1>
-        <button onClick={handleLogout} className="logout-button">Log Out</button>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <button onClick={() => navigate('/workers')} className="logout-button" style={{color: 'white', borderColor: 'white'}}>Manage Workers</button>
+          <button onClick={handleLogout} className="logout-button">Log Out</button>
+        </div>
       </nav>
 
       {/* BLOCK: live event feed */}

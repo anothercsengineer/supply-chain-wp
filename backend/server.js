@@ -294,6 +294,68 @@ app.get('/api/events', async (req, res) => {
     }
 });
 
+// BLOCK: fetching workers route
+app.get('/api/workers', async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization;
+        if (!authHeader || !authHeader.startsWith('Bearer')) {
+            return res.status(401).json({ error: 'Missing digital passport'});
+        }
+        const token = authHeader.split(' ')[1];
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'discrete_key');
+
+        // Only fetches workers that belong to this manager's company
+        const [rows] = await pool.query(
+            'SELECT * FROM workers WHERE company_id = ? ORDER BY created_at DESC',
+            [decoded.companyId]
+        );
+        res.json(rows);
+    } catch (error) {
+        console.error("Worker Fetch Error:", error);
+        res.status(401).json({ error: 'Failed to fetch workers' });
+    }
+});
+
+// BLOCK: registering a new worker route
+app.post('/api/workers', async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization;
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Missing digital passport' });
+        }
+        const token = authHeader.split(' ')[1];
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'discrete_key');
+
+        const { name, city, phone_number } = req.body;
+
+        if (!name || !city || !phone_number) {
+            return res.status(400).json({ error: 'Please provide name, city and phone number.' });
+        }
+
+        let formattedNumber = phone_number.trim();
+        if (!formattedNumber.startsWith('whatsapp:')) {
+            formattedNumber = `whatsapp:${formattedNumber}`;
+        }
+
+        // FIREWALL: prevention of duplicate numbers from being registered
+        const [existing] = await pool.query('SELECT id FROM workers WHERE phone_number = ?', [formattedNumber]);
+        if (existing.length > 0) {
+            return res.status(400).json({ error: 'ALERT: Duplicate phone number detected! '})
+        }
+
+        await pool.execute(
+
+            'INSERT INTO workers (company_id, name, city, phone_number) VALUES (?, ?, ?, ?)',
+            [decoded.companyId, name, city, formattedNumber]
+        );
+
+        res.json({ message: 'Worker succesfully registered!' });
+    } catch (error) {
+        console.error("Registration Error:", error);
+        res.status(500).json({ error: 'Failed to register worker.' });
+    }
+});
+
 // BLOCK: middleware handling global error
 app.use((err, req, res, next) => {
     // intercepting native Express JSON parsing crashes before HTML stack traces leaks
