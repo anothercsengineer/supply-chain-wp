@@ -22,13 +22,20 @@ const io = new Server(httpServer, {
     }
 });
 
-// BLOCK: WebSocket connection handler
+// BLOCK: WebSocket connection handler (secured)
 io.on('connection', (socket) => {
     console.log('🟢 New dashboard connected:', socket.id);
 
-    socket.on('joinCompany', (companyId) => {
-        socket.join(`company_${companyId}`);
-        console.log(`🔒 Dashboard ${socket.id} joined room: company_${companyId}`);
+    socket.on('joinCompany', (token) => {
+        try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'discrete_key');
+
+            socket.join(`company_${decoded.companyId}`);
+            console.log(`🔒 Dashboard ${socket.id} securely authenticated to: company_${decoded.companyId}`);
+        } catch (err) {
+            console.log(`🚨 Ghost Token detected! Disconnecting intruder ${socket.id}`)
+            socket.disconnect();
+        }
     });
 });
 const PORT = process.env.PORT || 5000;

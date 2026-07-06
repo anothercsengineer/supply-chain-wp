@@ -105,8 +105,10 @@ function Dashboard() {
     let socket;
     if (token) {
       socket = io(import.meta.env.VITE_API_URL);
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      socket.emit('joinCompany', payload.companyId);
+      
+      // FIREWALL: sending the raw encrypted token to backend
+      socket.emit('joinCompany', token);
+      
       socket.on('newEvent', () => {
         console.log("⚡ Real-time update received!");
         fetchEvents();
