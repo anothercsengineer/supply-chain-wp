@@ -339,6 +339,17 @@ app.post('/api/workers', async (req, res) => {
             return res.status(400).json({ error: 'Please provide name, city and phone number.' });
         }
 
+        // FIREWALL: strict geographical validation for AI context
+        let sanitizedCity = city.trim();
+        const invalidCities = ['null', 'none', 'unknown', 'n/a', 'na'];
+        if (invalidCities.includes(sanitizedCity.toLowerCase()) || sanitizedCity.length < 3) {
+            return res.status(400).json({ error: 'Please provide a valid Indian city, town, or village name.' });
+        }
+
+        if (!sanitizedCity.toLowerCase().includes('india')) {
+            sanitizedCity += ', India';
+        }
+
         let formattedNumber = phone_number.trim();
         if (!formattedNumber.startsWith('whatsapp:')) {
             formattedNumber = `whatsapp:${formattedNumber}`;
@@ -353,7 +364,7 @@ app.post('/api/workers', async (req, res) => {
         await pool.execute(
 
             'INSERT INTO workers (company_id, name, city, phone_number) VALUES (?, ?, ?, ?)',
-            [decoded.companyId, name, city, formattedNumber]
+            [decoded.companyId, name, sanitizedCity, formattedNumber]
         );
 
         res.json({ message: 'Worker succesfully registered!' });
