@@ -167,7 +167,7 @@
 
 ---
 
-# *Chronological record of the v1.2.0 feature cycle*
+# *Chronological record of the v1.2.0 feature update cycle*
 
 ## Session 14: Real-Time Architecture & Geolocation
 *Goal: Evolve the dashboard from a static table into a real-time, zero-latency supply chain command center.*
@@ -185,3 +185,12 @@
 - **[00:24]** **Worker Management Portal:** Engineered a custom matrix-themed React UI (`workers.jsx`) allowing managers to visually register new delivery agents. Instantly synchronizes with the MySQL database and securely injects geographical anchor data for the AI engine.
 
 ---
+
+# *Chronological record of the v1.2.1 patch cycle*
+
+## Session 16: Security & Edge Cases
+*Goal: Neutralize ghost tokens and de-provision fired workers.*
+
+- **[23:05]** **Fired Worker De-provisioning:** Added a `DELETE /api/workers/:id` route to revoke WhatsApp access for terminated workers. Leveraged MySQL's `ON DELETE SET NULL` constraint to securely erase the worker from the active fleet while preserving their historical delivery events in the main ledger.
+- **[01:05]** **WebSocket Ghost Token Exploit:** Patched a severe vulnerability where the `joinCompany` Socket.io event blindly trusted frontend integer payloads. The backend now demands the encrypted JWT passport, mathematically verifies its signature and expiration, and extracts the `companyId` securely. Intruders with forged or expired tokens are immediately disconnected.
+- **[01:42]** **Unknown City AI Hallucination Trap:** Enforced strict geographical validation during worker registration to reject vague or null city names, forcefully appending a national context (', India') before insertion. This guarantees the Gemini Geolocation engine will never hallucinate coordinates outside of the operational region.
