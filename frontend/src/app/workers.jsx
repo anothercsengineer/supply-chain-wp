@@ -71,6 +71,25 @@ function WorkerOnboarding() {
         .catch(err => setErrorMsg(err.message));
     };
 
+    // BLOCK: handles worker termination
+    const handleDelete = (workerId) => {
+        const confirmFire = window.confirm("Are you sure want to revoke this worker's access from the fleet? Records of their past deliveries will not be deleted.");
+        if (!confirmFire) return;
+        
+        const token = localStorage.getItem('daakchain_token');
+        fetch(`${import.meta.env.VITE_API_URL}/api/workers/${workerId}`,{
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        .then(async (res) => {
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Failed to revoke worker's access");
+
+            fetchWorkers();
+        })
+        .catch(err => alert(err.message));
+    };
+
     return (
         <div className="workers-layout">
             {/* BLOCK: top navigation bar */}
@@ -113,8 +132,16 @@ function WorkerOnboarding() {
                     ) : (
                         workers.map(worker => (
                             <div key={worker.id} className="worker-row">
-                                <span style={{color: '#4ADE80'}}><strong>{worker.name}</strong> ({worker.city})</span>
-                                <span style={{color: '#94A3B8'}}>{worker.phone_number}</span>
+                                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                    <span style={{color: '#4ADE80'}}><strong>{worker.name}</strong> ({worker.city})</span>
+                                    <span style={{color: '#94A3B8'}}>{worker.phone_number}</span>
+                                </div>
+                                <button
+                                    onClick={() => handleDelete(worker.id)}
+                                    className="revoke-button"
+                                >
+                                    Revoke Access
+                                </button>
                             </div>
                         ))
                     )}

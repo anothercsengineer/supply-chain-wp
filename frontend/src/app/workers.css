@@ -76,3 +76,22 @@
 .worker-row:last-child {
     border-bottom: none;
 }
+
+/* BLOCK: revoke access button */
+.revoke-button {
+    background-color: transparent;
+    color: #F02929;
+    border: 1px solid #F02929;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+    height: fit-content;
+    align-self: center;
+}
+
+.revoke-button:hover {
+    background-color: #F02929;
+    color: #0B1E0B;
+}

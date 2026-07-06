@@ -356,6 +356,34 @@ app.post('/api/workers', async (req, res) => {
     }
 });
 
+app.delete('/api/workers/:id', async (req, res) => {
+    try {
+        const authHeader = req.headers.authorization;
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({ error: 'Missing digital passport' });
+        }
+        const token = authHeader.split(' ')[1];
+        const decoded  = jwt.verify(token, process.env.JWT_SECRET || 'discrete_key');
+
+        const workerId = req.params.id;
+
+        // FIREWALL: ensures the worker being deleted belongs to the company in session
+        const [result] = await pool.execute(
+            'DELETE FROM workers WHERE id = ? AND company_id = ?',
+            [workerId, decoded.companyId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(403).json({ error: 'Unauthorized attempt to delete the worker or worker is not found'});
+        }
+
+        res.json({ message: 'Worker successfully removed from the active fleet.' });
+    } catch (error) {
+        console.error("Worker Removal Error:", error);
+        res.status(500).json({ error: 'Failed to remove worker from the fleet!'});
+    }
+});
+
 // BLOCK: middleware handling global error
 app.use((err, req, res, next) => {
     // intercepting native Express JSON parsing crashes before HTML stack traces leaks
