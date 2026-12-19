@@ -1,7 +1,7 @@
 // LOGIN PAGE FRONTEND SOURCE CODE FOR DAAKCHAIN
 
 // BLOCK: importing react hooks and styles
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './login.css';
 
@@ -13,6 +13,13 @@ export default function Login() {
 
     // BLOCK: built in teleportation tool
     const navigate = useNavigate();
+
+    useEffect(() => {
+        document.title = 'DaakChain - Login';
+        return () => {
+            document.title = 'DaakChain';
+        };
+    }, []);
 
     const handleLogin = async (e) => {
         e.preventDefault();

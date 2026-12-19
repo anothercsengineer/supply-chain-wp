@@ -25,7 +25,7 @@ function Dashboard() {
   // BLOCK: logout mechanism
   const handleLogout = () => {
     localStorage.removeItem('daakchain_token');
-    navigate('/');
+    navigate('/login');
   };
 
   // BLOCK: state management for supply events
@@ -58,7 +58,7 @@ function Dashboard() {
     const fetchEvents = () => {
       const token = localStorage.getItem('daakchain_token');
       if (!token || !isMounted) {
-        if (!token && isMounted) navigate('/'); // kick user back to login mechanism
+        if (!token && isMounted) navigate('/login'); // kick user back to login mechanism
         return;
       }
 
@@ -70,7 +70,7 @@ function Dashboard() {
         .then(response => {
           if (response.status === 401 || response.status == 403) {
             localStorage.removeItem('daakchain_token');
-            navigate('/');
+            navigate('/login');
             throw new Error('Unauthorised');
           }
 

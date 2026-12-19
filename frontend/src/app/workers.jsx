@@ -21,7 +21,7 @@ function WorkerOnboarding() {
     const fetchWorkers = () => {
         const token = localStorage.getItem('daakchain_token');
         if (!token) {
-            navigate('/');
+            navigate('/login');
             return;
         }
 
@@ -35,7 +35,7 @@ function WorkerOnboarding() {
         .then(data => setWorkers(data))
         .catch(() => {
             localStorage.removeItem('daakchain_token');
-            navigate('/');
+            navigate('/login');
         });
     };
 

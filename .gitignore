@@ -1,6 +1,7 @@
 # planning & agent metadata
 .agents
 .planning
+skills-lock.json
 
 # dependencies & build output
 node_modules/

@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 // BLOCK: importing global styles and web-application components
 import './global.css'
+import LandingPage from './app/landing.jsx'
 import Dashboard from './app/dashboard.jsx'
 import Login from './app/login.jsx'
 import WorkerOnboarding from './app/workers.jsx'
@@ -16,8 +17,11 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
-        {/* default page set to login gateway */}
-        <Route path="/" element={<Login />} />
+        {/* public enterprise showcase landing page */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* manager authentication gateway */}
+        <Route path="/login" element={<Login />} />
 
         {/* locked dashboard behind new URL */}
         <Route path="/dashboard" element={<Dashboard />} />
