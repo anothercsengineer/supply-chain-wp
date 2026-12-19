@@ -185,7 +185,7 @@ Automatically flags quantity mismatches (20 units dispatched, 17 confirmed recei
 │   └──────────────────┘  └──────────────────────────┘    │
 │              │                                           │
 └──────────────┼──────────────────────────────────────────┘
-               │ Real-time Event Stream
+               │ Real-time Event Stream (Socket.io)
                ▼
 ┌─────────────────────────────────────────────────────────┐
 │              MANAGER DASHBOARD (React.js)                │
@@ -203,33 +203,40 @@ Automatically flags quantity mismatches (20 units dispatched, 17 confirmed recei
 ### Frontend
 | Technology | Purpose |
 |---|---|
-| **React.js** | Manager dashboard UI |
-| **Vanilla CSS** | Styling and responsive layout |
+| **React 19 + Vite** | Public landing page, auth flow, manager dashboard, and worker portal |
+| **React Router v7** | Client-side routing (`/`, `/login`, `/dashboard`, `/workers`) |
+| **Vanilla CSS + Tailwind CSS** | Design system styling, responsive layouts, and landing page polish |
+| **Motion (`motion/react`)** | Scroll-linked 3D tilts, odometers, reveals, and micro-interactions |
+| **Lenis** | Inertial smooth scrolling on the landing page |
+| **OGL (WebGL)** | GPU-rendered halftone dot wavefield in the hero section |
+| **Leaflet (`react-leaflet`)** | Live delivery map with CartoDB dark-mode tiles |
+| **Lucide React** | Vector UI iconography |
 
 ### Backend
 | Technology | Purpose |
 |---|---|
-| **Node.js + Express** | Server, API routes, and webhook handler |
+| **Node.js + Express** | REST API server, middleware, and Twilio webhook handler |
+| **JWT (`jsonwebtoken`) + `bcrypt`** | Multi-tenant manager authentication and password hashing |
 
 ### AI & NLP
 | Technology | Purpose |
 |---|---|
-| **Gemini API (gemini-3.5-flash)** | Natural language parsing engine — converts raw WhatsApp messages into structured supply chain events |
+| **Gemini API (`@google/genai`)** | Natural language parsing and geolocation extraction from raw WhatsApp messages |
 
 ### Messaging Infrastructure
 | Technology | Purpose |
 |---|---|
-| **WhatsApp Business API (via Twilio)** | Receiving worker messages and sending confirmations |
+| **WhatsApp Business API (via Twilio)** | Receiving worker messages and sending TwiML confirmations |
 
 ### Database
 | Technology | Purpose |
 |---|---|
-| **MySQL** | Structured supply chain event storage and audit trail |
+| **MySQL (`mysql2`)** | Multi-tenant schema (`companies`, `managers`, `workers`, `supply_events`) with `lat`/`lng` precision |
 
 ### Real-time Updates
 | Technology | Purpose |
 |---|---|
-| **Supabase Realtime** | Live dashboard updates as events are logged |
+| **Socket.io** | Instant multi-tenant WebSocket broadcasting into JWT-verified company rooms |
 
 ### Hosting & Deployment
 | Technology | Purpose |
@@ -254,7 +261,7 @@ Automatically flags quantity mismatches (20 units dispatched, 17 confirmed recei
 5. Worker receives instant WhatsApp confirmation
    ("✅ Logged: 20 boxes mango juice → Sharma Store, Sector 4")
          ↓
-6. Supabase Realtime pushes event to manager dashboard
+6. Socket.io pushes the event live to the company's JWT-verified dashboard room
          ↓
 7. Anomaly detection runs → alerts fired if discrepancy found
 ```
