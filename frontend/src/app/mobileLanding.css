@@ -22,16 +22,16 @@
 
 .mobile-shell .ml-nav.scrolled {
   background: rgba(1, 27, 11, 0.96);
-  backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
   border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
 .mobile-shell .ml-nav.menu-open,
 .mobile-shell .ml-nav.scrolled.menu-open {
   background: rgba(1, 27, 11, 0.96);
-  backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
   border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -140,8 +140,8 @@
   right: 0;
   z-index: 119;
   background: rgba(1, 27, 11, 0.96);
-  backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
