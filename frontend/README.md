@@ -11,7 +11,7 @@ This directory contains the **React.js Dashboard**, which serves as the live com
 ## 2. Technology Stack
 - **Framework:** React 19 (Bootstrapped with Vite)
 - **Routing:** React Router v7 (`/`, `/login`, `/dashboard`, `/workers`)
-- **Styling:** Modular CSS (`global.css`, `landing.css`, `dashboard.css`, `login.css`, `workers.css`) + Tailwind CSS
+- **Styling:** Modular CSS (`global.css`, `landing.css`, `mobileLanding.css`, `dashboard.css`, `login.css`, `workers.css`) + Tailwind CSS
 - **Motion & Scroll:** `motion/react` (scroll-linked tilts, odometers, reveals) + `lenis` (smooth inertial scrolling on `/`)
 - **Graphics & Maps:** `ogl` (WebGL hero dot wavefield), `react-leaflet` + `leaflet` (live delivery map), `lucide-react` (icons)
 - **Real-time & Data:** `socket.io-client` (JWT-authenticated company rooms) + native Fetch API (`VITE_API_URL`)

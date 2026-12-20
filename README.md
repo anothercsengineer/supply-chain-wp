@@ -241,7 +241,7 @@ Automatically flags quantity mismatches (20 units dispatched, 17 confirmed recei
 ### Hosting & Deployment
 | Technology | Purpose |
 |---|---|
-| **Vercel** | Frontend deployment |
+| **Cloudflare Pages** | Frontend deployment (`daakchain.pages.dev`) |
 | **Railway / Render** | Backend server deployment |
 
 ---
