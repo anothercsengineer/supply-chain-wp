@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform, useSpring, useInView } from 'motion/react';
 import CountUp from './primitives/countUp';
 
-export default function DashboardCard() {
+export default function DashboardCard({ mobile = false }) {
   const [activeTab, setActiveTab] = useState('YTD');
   const [activePointIndex, setActivePointIndex] = useState(6); // Default on Jul checkpoint (18 Jun WhatsApp reconciliation)
   const [barIntroDone, setBarIntroDone] = useState(false);
@@ -25,10 +25,15 @@ export default function DashboardCard() {
     restDelta: 0.001
   });
 
-  const cardTranslateY = useTransform(smoothScrollY, [0, 320], [40, 0]);
-  const cardRotateXRaw = useTransform(smoothScrollY, [0, 320], [14, 0]);
+  const driverScrollY = mobile ? scrollY : smoothScrollY;
+  const cardTranslateY = useTransform(driverScrollY, [0, 320], [mobile ? 0 : 40, 0]);
+  const cardRotateXRaw = useTransform(driverScrollY, [0, 320], [mobile ? 0 : 14, 0]);
   const cardRotateX = useTransform(cardRotateXRaw, (val) => `${val}deg`);
-  const cardScale = useTransform(smoothScrollY, [0, 320], [0.97, 1.0]);
+  const cardScale = useTransform(
+    driverScrollY,
+    mobile ? [0, 150, 360, 620] : [0, 320],
+    mobile ? [0.92, 0.965, 0.992, 1.0] : [0.97, 1.0]
+  );
 
   // sample datasets for the demo card
   const tabConfigs = {
@@ -161,7 +166,7 @@ export default function DashboardCard() {
           translateY: cardTranslateY,
           rotateX: cardRotateX, 
           scale: cardScale,
-          transformStyle: "preserve-3d",
+          transformStyle: mobile ? undefined : "preserve-3d",
           transformOrigin: "center top"
         }}
       >
@@ -193,15 +198,15 @@ export default function DashboardCard() {
                     <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
-                <span>{currentConfig.chip}</span>
+                <span>{mobile ? currentConfig.chip.split(' · ')[0] : currentConfig.chip}</span>
               </div>
             </div>
 
             <div className="telemetry-submetrics-list">
               {currentConfig.submetrics.map((row, idx) => (
                 <div key={idx} className="telemetry-submetric-row">
-                  <span>{row.label}</span>
-                  <strong>{row.value}</strong>
+                  <span>{mobile ? row.label.replace(/\s*\([^)]*\)/g, '') : row.label}</span>
+                  <strong>{mobile ? row.value.replace(/\s*\([^)]*\)/g, '') : row.value}</strong>
                 </div>
               ))}
             </div>

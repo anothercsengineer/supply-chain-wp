@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 
 import { Clock, Shield, Sparkles } from 'lucide-react';
 import LightStreaks from '../lightStreaks';
 
-export default function GettingStarted() {
+export default function GettingStarted({ mobile = false }) {
   const [activeStep, setActiveStep] = useState(0);
   const tiltRef = useRef(null);
   const containerRef = useRef(null);
@@ -45,15 +45,25 @@ export default function GettingStarted() {
     damping: 24,
     restDelta: 0.001
   });
-  const panelTranslateY = useTransform(smoothTilt, [0, 1], [40, 0]);
-  const panelRotateXRaw = useTransform(smoothTilt, [0, 1], [14, 0]);
+  const driverTilt = mobile ? tiltScroll : smoothTilt;
+  const panelTranslateY = useTransform(driverTilt, [0, 1], [mobile ? 0 : 40, 0]);
+  const panelRotateXRaw = useTransform(driverTilt, [0, 1], [mobile ? 0 : 14, 0]);
   const panelRotateX = useTransform(panelRotateXRaw, (val) => `${val}deg`);
-  const panelScale = useTransform(smoothTilt, [0, 1], [0.97, 1.0]);
+  const panelScale = useTransform(
+    driverTilt,
+    mobile ? [0, 0.3, 0.7, 1] : [0, 1],
+    mobile ? [0.92, 0.965, 0.992, 1.0] : [0.97, 1.0]
+  );
 
   // track active step from scroll
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start 65%', 'end 35%']
+  });
+  const railScaleY = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 24,
+    restDelta: 0.001
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
@@ -74,7 +84,7 @@ export default function GettingStarted() {
             translateY: panelTranslateY,
             rotateX: panelRotateX,
             scale: panelScale,
-            transformStyle: 'preserve-3d',
+            transformStyle: mobile ? undefined : 'preserve-3d',
             transformOrigin: 'center top'
           }}
         >
@@ -123,6 +133,11 @@ export default function GettingStarted() {
         <div className="timeline-cockpit">
           {/* center line */}
           <div className="timeline-center-rail" />
+          <motion.div
+            className="timeline-progress-rail"
+            style={{ scaleY: railScaleY }}
+            aria-hidden="true"
+          />
 
           {/* alternating steps */}
           <div className="timeline-steps-list">

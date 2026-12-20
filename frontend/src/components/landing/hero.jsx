@@ -27,7 +27,7 @@ export default function Hero({ onOpenPilot, onLaunchDashboard, onContactUs }) {
           className="hero-category-pill"
         >
           <Radio size={13} color="var(--daak-neon)" />
-          <span>Autonomous dispatch for operating companies</span>
+          <span>Dispatch telemetry for supply chains</span>
         </motion.div>
 
         {/* headline */}

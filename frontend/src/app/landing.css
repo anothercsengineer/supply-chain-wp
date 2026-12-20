@@ -633,8 +633,8 @@ section[id] {
   padding: 4px;
   margin-top: -6px;
   border-radius: 9999px;
-  background-color: rgba(1, 18, 7, 0.7);
-  border: 1px solid rgba(226, 240, 204, 0.15);
+  background-color: rgba(255, 255, 255, 0.14);
+  border: none;
   gap: 4px;
 }
 
@@ -644,7 +644,7 @@ section[id] {
   font-size: 12.5px;
   font-family: var(--font-mono);
   font-weight: 500;
-  color: rgba(226, 240, 204, 0.65);
+  color: rgba(255, 255, 255, 0.78);
   padding: 6px 16px;
   border-radius: 9999px;
   cursor: pointer;

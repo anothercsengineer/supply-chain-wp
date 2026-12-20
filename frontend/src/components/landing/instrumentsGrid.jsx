@@ -1,10 +1,14 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Layers, ArrowRight } from 'lucide-react';
 import HalftoneGlyph from './halftoneGlyph';
 import { MetricOdometer } from './primitives/odometer';
 
 export default function InstrumentsGrid() {
+  const carouselRef = useRef(null);
+  const { scrollXProgress } = useScroll({ container: carouselRef });
+  const smoothProgress = useSpring(scrollXProgress, { stiffness: 90, damping: 24, restDelta: 0.001 });
+  const fillScaleX = useTransform(smoothProgress, [0, 1], [0.34, 1]);
   const instruments = [
     {
       id: 'ingest',
@@ -60,13 +64,20 @@ export default function InstrumentsGrid() {
               Nothing exotic. Three moving engines your ops desk already understands.
             </h2>
             <p className="instruments-section-sub">
-              No proprietary driver apps to install. No rugged scanner hardware to lease. Everything runs through standard WhatsApp texts and&nbsp;voice notes, structured Gemini AI parsing, and live telemetry radar.
+              No proprietary driver apps to install. No rugged <br className="mobile-only-br" />
+              scanner hardware to lease. Everything <br className="mobile-only-br" />
+              runs through standard WhatsApp <br className="mobile-only-br" />
+              texts and&nbsp;voice notes, structured Gemini AI <br className="mobile-only-br" />
+              parsing, and live telemetry radar.
             </p>
           </div>
         </div>
 
         {/* 3 cards */}
-        <div className="instruments-grid">
+        <div
+          ref={carouselRef}
+          className="instruments-grid"
+        >
           {instruments.map((item, idx) => (
             <motion.div
               key={item.id}
@@ -106,6 +117,14 @@ export default function InstrumentsGrid() {
               </div>
             </motion.div>
           ))}
+        </div>
+
+        {/* mobile carousel progress slider */}
+        <div className="carousel-progress-track" aria-hidden="true">
+          <motion.div
+            className="carousel-progress-fill"
+            style={{ scaleX: fillScaleX }}
+          />
         </div>
 
       </div>

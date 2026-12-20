@@ -1,11 +1,14 @@
 import React, { useRef } from 'react';
-import { motion, useInView } from 'motion/react';
+import { motion, useInView, useScroll, useSpring, useTransform } from 'motion/react';
 import { TrendingUp } from 'lucide-react';
 import { MetricOdometer } from './primitives/odometer';
 
 export default function Situations() {
   const gridRef = useRef(null);
   const isInView = useInView(gridRef, { once: true, amount: 0.22 });
+  const { scrollXProgress } = useScroll({ container: gridRef });
+  const smoothProgress = useSpring(scrollXProgress, { stiffness: 90, damping: 24, restDelta: 0.001 });
+  const fillScaleX = useTransform(smoothProgress, [0, 1], [0.34, 1]);
   const situations = [
     {
       id: 'depot-expansion',
@@ -204,6 +207,14 @@ export default function Situations() {
               <p className="situation-body">{col.body}</p>
             </motion.div>
           ))}
+        </div>
+
+        {/* mobile carousel progress slider */}
+        <div className="carousel-progress-track" aria-hidden="true">
+          <motion.div
+            className="carousel-progress-fill"
+            style={{ scaleX: fillScaleX }}
+          />
         </div>
 
       </div>

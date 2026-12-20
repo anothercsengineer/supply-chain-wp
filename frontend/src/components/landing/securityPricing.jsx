@@ -44,7 +44,7 @@ const LEFT_GRID = buildFaceGridLines(CUBE.L, CUBE.C, CUBE.BL, CUBE.BC);
 const RIGHT_GRID = buildFaceGridLines(CUBE.C, CUBE.R, CUBE.BC, CUBE.BR);
 const TOP_CENTER_CORE = quadPoints(CUBE.T, CUBE.R, CUBE.L, CUBE.C, 1 / 3, 2 / 3, 1 / 3, 2 / 3);
 
-export default function SecurityPricing() {
+export default function SecurityPricing({ mobile = false }) {
   const tiltRef = useRef(null);
   const pricingRef = useRef(null);
   const pricingInView = useInView(pricingRef, { once: true, amount: 0.25 });
@@ -59,10 +59,15 @@ export default function SecurityPricing() {
     damping: 24,
     restDelta: 0.001
   });
-  const cardTranslateY = useTransform(smoothTilt, [0, 1], [40, 0]);
-  const cardRotateXRaw = useTransform(smoothTilt, [0, 1], [14, 0]);
+  const driverTilt = mobile ? tiltScroll : smoothTilt;
+  const cardTranslateY = useTransform(driverTilt, [0, 1], [mobile ? 0 : 40, 0]);
+  const cardRotateXRaw = useTransform(driverTilt, [0, 1], [mobile ? 0 : 14, 0]);
   const cardRotateX = useTransform(cardRotateXRaw, (val) => `${val}deg`);
-  const cardScale = useTransform(smoothTilt, [0, 1], [0.97, 1.0]);
+  const cardScale = useTransform(
+    driverTilt,
+    mobile ? [0, 0.3, 0.7, 1] : [0, 1],
+    mobile ? [0.92, 0.965, 0.992, 1.0] : [0.97, 1.0]
+  );
 
   return (
     <section id="pricing" className="section-security-pricing">
@@ -214,7 +219,10 @@ export default function SecurityPricing() {
               </div>
               <div className="pricing-rate-sub">
                 <span>per verified dispatch message.</span>
-                <span>Zero upfront setup fee. No hardware lock-in. Cancel anytime.</span>
+                <span>
+                  Zero upfront setup fee. No hardware <br className="mobile-only-br" />
+                  lock-in. Cancel anytime.
+                </span>
               </div>
             </div>
 
@@ -250,7 +258,10 @@ export default function SecurityPricing() {
                   <span className="figure-val font-mono">
                     <MetricOdometer text="₹2,40,000" direction="down" delay={0.18} inView={pricingInView} />
                   </span>
-                  <span className="figure-label">Ops cost &amp; shrinkage saved</span>
+                  <span className="figure-label">
+                    Ops cost &amp; shrinkage <br className="mobile-only-br" />
+                    saved
+                  </span>
                 </div>
                 <div className="figure-item right">
                   <span className="figure-label">Monthly DaakChain investment</span>

@@ -44,7 +44,8 @@ export default function RulesBento() {
           </div>
           <div className="section-header-col-right">
             <h2 className="section-h2">
-              Set the rules once. After that it runs without anyone texting back.
+              Set the rules once. <br className="mobile-only-br" />
+              After that it runs without anyone texting back.
             </h2>
           </div>
         </div>

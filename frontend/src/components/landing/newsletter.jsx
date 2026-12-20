@@ -3,7 +3,7 @@ import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { Mail, Check, ArrowRight } from 'lucide-react';
 import logoSvg from '../../assets/dc-logo.svg';
 
-export default function Newsletter() {
+export default function Newsletter({ mobile = false }) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const tiltRef = useRef(null);
@@ -18,10 +18,15 @@ export default function Newsletter() {
     damping: 24,
     restDelta: 0.001
   });
-  const tileTranslateY = useTransform(smoothTilt, [0, 1], [40, 0]);
-  const tileRotateXRaw = useTransform(smoothTilt, [0, 1], [14, 0]);
+  const driverTilt = mobile ? tiltScroll : smoothTilt;
+  const tileTranslateY = useTransform(driverTilt, [0, 1], [mobile ? 0 : 40, 0]);
+  const tileRotateXRaw = useTransform(driverTilt, [0, 1], [mobile ? 0 : 14, 0]);
   const tileRotateX = useTransform(tileRotateXRaw, (val) => `${val}deg`);
-  const tileScale = useTransform(smoothTilt, [0, 1], [0.97, 1.0]);
+  const tileScale = useTransform(
+    driverTilt,
+    mobile ? [0, 0.3, 0.7, 1] : [0, 1],
+    mobile ? [0.92, 0.965, 0.992, 1.0] : [0.97, 1.0]
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -45,9 +50,11 @@ export default function Newsletter() {
           </div>
 
           <h2 className="newsletter-h2">
-            One short note on Indian
+            One short note on <br className="mobile-only-br" />
+            Indian{' '}
             <br />
-            road logistics, once a month.
+            road logistics, <br className="mobile-only-br" />
+            once a month.
           </h2>
 
           <p className="newsletter-body">

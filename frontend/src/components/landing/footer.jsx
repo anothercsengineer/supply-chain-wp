@@ -19,16 +19,41 @@ const letterVariants = {
   }),
 };
 
-export default function Footer({ onScrollTop }) {
+export default function Footer({ onScrollTop, mobile = false }) {
   const footerRef = useRef(null);
   const watermarkTextRef = useRef(null);
   const [isRevealed, setIsRevealed] = useState(false);
   const edgeOffsetY = useMotionValue(0);
 
   useEffect(() => {
+    if (mobile) {
+      edgeOffsetY.set(0);
+      const target = watermarkTextRef.current;
+      if (!target || typeof IntersectionObserver === 'undefined') {
+        setIsRevealed(true);
+        return undefined;
+      }
+      const io = new IntersectionObserver(
+        ([entry]) => setIsRevealed(entry.isIntersecting),
+        { threshold: 0.08 }
+      );
+      io.observe(target);
+      return () => io.disconnect();
+    }
+
+    let cachedCapTop = 250;
+    const measureCapTop = () => {
+      const textEl = watermarkTextRef.current;
+      const firstLetter = textEl?.querySelector('.footer-watermark-letter');
+      const wrapper = textEl?.parentElement;
+      if (!firstLetter) return;
+      const padTop = parseFloat(getComputedStyle(firstLetter).paddingTop) || 0;
+      const marginBottom = wrapper ? parseFloat(getComputedStyle(wrapper).marginBottom) || 0 : 0;
+      cachedCapTop = Math.max(100, Math.round(firstLetter.offsetHeight - padTop + marginBottom));
+    };
+
     const updateReveal = () => {
       const footer = footerRef.current;
-      const textEl = watermarkTextRef.current;
       if (!footer) return;
       const curtain = footer.previousElementSibling;
       if (!curtain) {
@@ -38,17 +63,12 @@ export default function Footer({ onScrollTop }) {
       }
 
       const uncovered = window.innerHeight - curtain.getBoundingClientRect().bottom;
-      const firstLetter = textEl?.querySelector('.footer-watermark-letter');
-      const wrapper = textEl?.parentElement;
-      // keep letters below the white edge based on real cap top
-      let capTopFromBottom = 250;
-      if (firstLetter) {
-        const padTop = parseFloat(getComputedStyle(firstLetter).paddingTop) || 0;
-        const marginBottom = wrapper ? parseFloat(getComputedStyle(wrapper).marginBottom) || 0 : 0;
-        capTopFromBottom = Math.max(100, Math.round(firstLetter.offsetHeight - padTop + marginBottom));
+      if (uncovered < -100) {
+        setIsRevealed(false);
+        return;
       }
 
-      const safeClearance = Math.max(0, capTopFromBottom + 36 - uncovered);
+      const safeClearance = Math.max(0, cachedCapTop + 36 - uncovered);
       edgeOffsetY.set(safeClearance);
 
       // reveal once dark edge opens, reset only when hidden again
@@ -59,14 +79,20 @@ export default function Footer({ onScrollTop }) {
       });
     };
 
+    const onResize = () => {
+      measureCapTop();
+      updateReveal();
+    };
+
+    measureCapTop();
     updateReveal();
     window.addEventListener('scroll', updateReveal, { passive: true });
-    window.addEventListener('resize', updateReveal, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       window.removeEventListener('scroll', updateReveal);
-      window.removeEventListener('resize', updateReveal);
+      window.removeEventListener('resize', onResize);
     };
-  }, [edgeOffsetY]);
+  }, [edgeOffsetY, mobile]);
 
   const scrollToTop = (e) => {
     e.preventDefault();
@@ -87,9 +113,9 @@ export default function Footer({ onScrollTop }) {
           {/* tagline + socials */}
           <div className="footer-left-col">
             <h3 className="footer-tagline-heading">
-              Autonomous dispatch
+              Dispatch telemetry
               <br />
-              for operating companies
+              for supply chains
             </h3>
             <div className="footer-social-pills">
               <a 
@@ -148,6 +174,14 @@ export default function Footer({ onScrollTop }) {
 
         {/* divider */}
         <div className="footer-divider-dotted" />
+
+        {/* mobile inline legal links (matches reference) */}
+        <div className="mobile-footer-legal-links">
+          <a href="#pricing">Terms</a>
+          <a href="#pricing">Privacy</a>
+          <a href="#pricing">Data Processing</a>
+          <a href="#pricing">SLA</a>
+        </div>
 
         {/* legal row */}
         <div className="footer-legal-row">

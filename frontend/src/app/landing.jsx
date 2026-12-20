@@ -19,9 +19,13 @@ import Situations from '../components/landing/situations';
 import SecurityPricing from '../components/landing/securityPricing';
 import Newsletter from '../components/landing/newsletter';
 import Footer from '../components/landing/footer';
+import MobileLanding from './mobileLanding';
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 1024px)').matches : false
+  );
   const [pilotModalOpen, setPilotModalOpen] = useState(false);
   const [pilotSubmitted, setPilotSubmitted] = useState(false);
   const [companyName, setCompanyName] = useState('');
@@ -38,8 +42,18 @@ export default function LandingPage() {
     };
   }, []);
 
-  // buttery inertial scrolling for landing page only
+  // switch cleanly between desktop and mobile/tablet views
   useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1024px)');
+    const onChange = (e) => setIsMobileOrTablet(e.matches);
+    setIsMobileOrTablet(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // buttery inertial scrolling for desktop landing only (mobile uses native touch momentum)
+  useEffect(() => {
+    if (isMobileOrTablet) return undefined;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
@@ -64,17 +78,26 @@ export default function LandingPage() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isMobileOrTablet]);
 
   // freeze background scroll while pilot modal is open
   useEffect(() => {
     const lenis = lenisRef.current;
-    if (!lenis) return;
-    if (pilotModalOpen) {
-      lenis.stop();
-    } else {
-      lenis.start();
+    if (lenis) {
+      if (pilotModalOpen) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+      return undefined;
     }
+    const prevOverflow = document.body.style.overflow;
+    if (pilotModalOpen) {
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
   }, [pilotModalOpen]);
 
   const scrollToTarget = (target, duration = 1.2) => {
@@ -121,9 +144,16 @@ export default function LandingPage() {
 
   return (
     <div className="landing-container">
-      
-      {/* nav */}
-      <Nav onOpenPilot={() => setPilotModalOpen(true)} onScrollTo={scrollToTarget} />
+      {isMobileOrTablet ? (
+        <MobileLanding
+          onOpenPilot={() => setPilotModalOpen(true)}
+          onNavigateLogin={handleLaunchDashboard}
+          onScrollToBottom={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
+        />
+      ) : (
+        <>
+          {/* nav */}
+          <Nav onOpenPilot={() => setPilotModalOpen(true)} onScrollTo={scrollToTarget} />
 
       {/* hero */}
       <section id="hero" className="hero-section">
@@ -140,7 +170,7 @@ export default function LandingPage() {
             className="hero-category-pill"
           >
             <Radio size={13} color="var(--daak-electric)" />
-            <span>Autonomous dispatch for distributing companies</span>
+            <span>Dispatch telemetry for supply chains</span>
           </motion.div>
 
           <motion.h1 
@@ -209,6 +239,8 @@ export default function LandingPage() {
 
       {/* footer */}
       <Footer onScrollTop={() => scrollToTarget(0, 2.3)} />
+        </>
+      )}
 
       {/* pilot request modal */}
       <AnimatePresence>
